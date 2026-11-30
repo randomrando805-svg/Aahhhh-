@@ -6,7 +6,6 @@
 <title>Livingston Helpers</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: sticky bar, split hero (pitch + how it works), then a searchable board of cards with a category filter. */
 :root{
   --bg:#f3f6fb;--surface:#ffffff;--surface-2:#eaf0f9;--ink:#14213d;--muted:#566178;--line:#d9e1ee;
   --accent:#f0a920;--accent-ink:#14213d;--accent-soft:#fdf0cf;
@@ -32,7 +31,6 @@ p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--help);outline-offset:2px}
 
-/* Top bar */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
 .logo{display:flex;align-items:center;gap:10px;font:800 1.25rem var(--font-display);letter-spacing:-.01em}
@@ -45,7 +43,6 @@ p{margin:0}
 .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .icon-btn:hover{background:var(--surface-2)}
 
-/* Buttons */
 .btn{font:600 1rem var(--font-body);display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
 .btn:hover{background:var(--surface-2)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -54,7 +51,6 @@ p{margin:0}
 .btn.sm:hover{background:var(--surface-2)}
 .btn.sm.primary{background:var(--accent);border-color:var(--accent)}
 
-/* Hero */
 .hero{display:grid;gap:32px;padding-block:44px 28px;grid-template-columns:minmax(0,1fr)}
 .hero h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800;letter-spacing:-.025em;line-height:1.04}
 .hero .lede{font-size:1.15rem;color:var(--muted);max-width:52ch;margin-top:16px}
@@ -70,7 +66,6 @@ p{margin:0}
 .how li small{color:var(--muted);font-size:.9rem}
 @media (min-width:860px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center}}
 
-/* Board controls */
 .board{padding-top:18px}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .seg{display:inline-flex;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px}
@@ -88,7 +83,6 @@ input[type=text],input[type=search],select{font:inherit;color:var(--ink);backgro
 .count{margin:18px 0 12px;color:var(--muted);font-size:.92rem}
 .note{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin-top:16px;font-size:.92rem}
 
-/* Cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .top{display:flex;align-items:center;gap:10px;min-width:0}
@@ -118,7 +112,6 @@ input[type=text],input[type=search],select{font:inherit;color:var(--ink);backgro
 .empty{grid-column:1/-1;text-align:center;padding:44px 20px;border:2px dashed var(--line);border-radius:18px;color:var(--muted);display:grid;gap:14px;justify-items:center}
 .empty h3{color:var(--ink);font-size:1.2rem}
 
-/* Dialog */
 dialog{border:0;border-radius:22px;padding:0;width:calc(100% - 32px);max-width:500px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(8,14,28,.62)}
 .sheet{padding:24px;display:grid;gap:4px}
@@ -139,7 +132,6 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 .err{color:var(--danger);font-weight:600;font-size:.92rem;margin-top:12px;min-height:1.2em}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 
-/* Toast */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:40;background:var(--ink);color:var(--bg);font-weight:600;border-radius:12px;padding:12px 18px;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:no-preference){
@@ -159,6 +151,14 @@ footer b{display:block;color:var(--ink);margin-bottom:2px}
 .notice b{display:block}
 .notice div div{font-size:.92rem;overflow-wrap:anywhere}
 #status .note{margin-top:0;margin-bottom:16px}
+
+.badge{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--vol-soft);color:var(--vol);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.msgs{height:min(50vh,320px);overflow:auto;background:var(--surface-2);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.msg{max-width:82%;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--help-soft);border-color:transparent}
+.msg small{display:block;color:var(--muted);font-size:.74rem;font-weight:600}
+.chatform{display:flex;gap:8px;margin-top:12px}
+.chatform input{flex:1;min-width:0}
 
 body{margin:0}
 [hidden]{display:none!important}
@@ -218,6 +218,7 @@ body{margin:0}
       </div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    <label class="urgent" for="appOnly"><input type="checkbox" id="appOnly"> Approved only <span class="hint" style="margin:0">(verified lps-students.org accounts)</span></label>
     <p class="count" id="count" role="status" aria-live="polite"></p>
     <div class="grid" id="list" role="tabpanel"></div>
   </section>
@@ -232,12 +233,17 @@ body{margin:0}
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><form id="form" class="sheet"></form></dialog>
+<dialog id="cdlg" aria-labelledby="ctitle"><div class="sheet">
+  <div class="sheet-head"><div><h2 id="ctitle">Chat</h2><p class="sub" id="csub"></p></div><button class="icon-btn" type="button" id="cclose" aria-label="Close">×</button></div>
+  <div class="msgs" id="cmsgs" aria-live="polite"></div>
+  <form id="cform" class="chatform"><input type="text" id="cin" maxlength="500" placeholder="Write a message" autocomplete="off" aria-label="Message"><button class="btn primary" type="submit">Send</button></form>
+</div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDdzv_gd1Yf2NY94MlXp016Kb5kStj59aA",
@@ -253,6 +259,8 @@ const db=getFirestore(app);
 
 const CATS=["Groceries & errands","Tech help","Rides","Tutoring","Home repair","Companionship","Translation","Meals","Snow shoveling"];
 const AREA="Livingston, NJ";
+const BADGE=' <span class="badge" title="Verified lps-students.org account">✓ Approved</span>';
+const isSchool=u=>!!(u&&u.emailVerified&&/@lps-students\.org$/i.test(u.email||""));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ico=(d,s)=>`<svg viewBox="0 0 24 24" width="${s||16}" height="${s||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -266,9 +274,9 @@ const IC={
 };
 
 let me=null,authReady=false,needs=[],vols=[],unsubs=[],pending=null;
-const addr={};            /* needId -> street address, only for my own requests or ones matched to me */
+const addr={};
 const loaded={needs:false,vols:false};
-let tab="needs",cat="",q="",statusMsg="";
+let tab="needs",cat="",q="",statusMsg="",appOnly=false,chatId=null,chatUnsub=null;
 const openPanels=new Set();
 
 const nameOf=(id,name)=>(me&&id===me.uid?(me.displayName||name||"You"):(name||"A neighbor"));
@@ -277,12 +285,11 @@ function score(n,v){let s=v.cats.includes(n.cat)?3:0;if(!s)return 0;if(n.urgent)
 const matchesQuery=t=>!q||t.toLowerCase().includes(q.toLowerCase());
 const whenLine=w=>`<span>${ico(IC.clock)}${esc(w)}</span><span>${ico(IC.pin)}${AREA}</span>`;
 
-/* Cards */
 function panel(n){
   const r=vols.filter(v=>v.id!==me.uid&&Array.isArray(v.cats)).map(v=>({v,s:score(n,v)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,3);
   if(!r.length)return `<div class="panel"><h4>Best matches</h4><p class="hint" style="margin:2px 4px 4px">No volunteer offers ${esc(n.cat)} yet. Share this page to recruit some.</p></div>`;
   return `<div class="panel"><h4>Best matches</h4>`+r.map(x=>`<div class="cand">
-    <div class="line"><b>${esc(nameOf(x.v.id,x.v.name))}</b><button class="btn sm primary" type="button" data-connect="${esc(n.id)}" data-vol="${esc(x.v.id)}">Connect</button></div>
+    <div class="line"><b>${esc(nameOf(x.v.id,x.v.name))}${x.v.approved?BADGE:""}</b><button class="btn sm primary" type="button" data-connect="${esc(n.id)}" data-vol="${esc(x.v.id)}">Connect</button></div>
     <div class="meta"><span>${ico(IC.clock)}${esc(x.v.when)}</span></div>
     <div class="tags">${x.v.cats.map(c=>`<span class="tag${c===n.cat?" hit":""}">${esc(c)}</span>`).join("")}</div></div>`).join("")+`</div>`;
 }
@@ -292,11 +299,11 @@ function needCard(n){
   let foot="";
   if(n.matchedVolId){
     const a=addr[n.id];
-    foot=`<div class="matched-box">${ico(IC.check,20)}<div><b>Matched with ${esc(nameOf(n.matchedVolId,n.matchedVolName))}</b>${a?`<small>Address: ${esc(a)}</small>`:'<small>Address shared with the volunteer</small>'}</div></div>${del?`<div class="row">${del}</div>`:""}`;
+    foot=`<div class="matched-box">${ico(IC.check,20)}<div><b>Matched with ${esc(nameOf(n.matchedVolId,n.matchedVolName))}</b>${a?`<small>Address: ${esc(a)}</small>`:'<small>Address shared with the volunteer</small>'}</div></div><div class="row">${(mine||n.matchedVolId===me.uid)?`<button class="btn sm primary" type="button" data-chat="${esc(n.id)}">Chat</button>`:""}${del}</div>`;
   }else if(mine){
     foot=`<div class="row"><button class="btn sm" type="button" data-find="${esc(n.id)}" aria-expanded="${open}">${open?"Hide matches":"Find volunteers"}</button>${del}</div>${open?panel(n):""}`;
   }
-  return `<article class="card"><div class="top"><div class="av" aria-hidden="true">${initials(n.ownerName)}</div><div class="who"><span class="kind">Needs help</span><b>${esc(nameOf(n.ownerId,n.ownerName))}${mine?' <span class="you">you</span>':""}</b></div></div>
+  return `<article class="card"><div class="top"><div class="av" aria-hidden="true">${initials(n.ownerName)}</div><div class="who"><span class="kind">Needs help</span><b>${esc(nameOf(n.ownerId,n.ownerName))}${n.approved?BADGE:""}${mine?' <span class="you">you</span>':""}</b></div></div>
     <h3>${esc(n.title)}</h3>
     <div class="tags"><span class="tag">${esc(n.cat)}</span>${n.urgent?'<span class="tag urg">Urgent</span>':""}</div>
     <div class="meta">${whenLine(n.when)}</div>${foot}</article>`;
@@ -304,7 +311,7 @@ function needCard(n){
 function volCard(v){
   const mine=me&&v.id===me.uid;
   const act=mine?`<div class="row"><button class="btn sm" type="button" data-act="edit-vol">Edit</button><button class="btn sm danger" type="button" data-delvol="1">Remove</button></div>`:"";
-  return `<article class="card v"><div class="top"><div class="av" aria-hidden="true">${initials(v.name)}</div><div class="who"><span class="kind">Volunteer</span><b>${esc(nameOf(v.id,v.name))}${mine?' <span class="you">you</span>':""}</b></div></div>
+  return `<article class="card v"><div class="top"><div class="av" aria-hidden="true">${initials(v.name)}</div><div class="who"><span class="kind">Volunteer</span><b>${esc(nameOf(v.id,v.name))}${v.approved?BADGE:""}${mine?' <span class="you">you</span>':""}</b></div></div>
     <div class="tags">${v.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>
     <div class="meta">${whenLine(v.when)}</div>${act}</article>`;
 }
@@ -334,16 +341,16 @@ function render(){
   }
   let items,html;
   if(tab==="needs"){
-    items=needs.filter(n=>(!cat||n.cat===cat)&&matchesQuery(n.title+" "+(n.ownerName||"")+" "+n.cat));
+    items=needs.filter(n=>(!cat||n.cat===cat)&&(!appOnly||n.approved)&&matchesQuery(n.title+" "+(n.ownerName||"")+" "+n.cat));
     html=items.map(needCard).join("");
     $("count").textContent=items.length+(items.length===1?" request":" requests")+(cat?" in "+cat:"");
   }else{
-    items=vols.filter(v=>Array.isArray(v.cats)&&(!cat||v.cats.includes(cat))&&matchesQuery((v.name||"")+" "+v.cats.join(" ")));
+    items=vols.filter(v=>Array.isArray(v.cats)&&(!cat||v.cats.includes(cat))&&(!appOnly||v.approved)&&matchesQuery((v.name||"")+" "+v.cats.join(" ")));
     html=items.map(volCard).join("");
     $("count").textContent=items.length+(items.length===1?" volunteer":" volunteers")+(cat?" offering "+cat:"");
   }
   if(!items.length){
-    const filtered=cat||q,kind=tab==="needs"?"requests":"volunteers";
+    const filtered=cat||q||appOnly,kind=tab==="needs"?"requests":"volunteers";
     const waiting=!(loaded.needs&&loaded.vols);
     html=`<div class="empty"><h3>${waiting?"Loading the board":filtered?"Nothing matches that search":"No "+kind+" yet"}</h3>
       <p>${waiting?"Fetching the latest posts.":filtered?"Try another category or clear the search.":(tab==="needs"?"Be the first neighbor to ask for a hand.":"Be the first neighbor to offer your time.")}</p>
@@ -361,7 +368,6 @@ function fail(e){
   else toast("Couldn't save that. Try again.");
 }
 
-/* Sign in */
 async function signIn(){
   try{await signInWithPopup(auth,new GoogleAuthProvider())}
   catch(e){
@@ -374,7 +380,6 @@ async function signIn(){
 }
 $("authBtn").onclick=()=>{me?signOut(auth):signIn()};
 
-/* Live data */
 function stop(){unsubs.forEach(u=>u());unsubs=[]}
 function onErr(e){
   console.error(e);
@@ -408,7 +413,6 @@ onAuthStateChanged(auth,u=>{
   render();
 });
 
-/* Actions */
 async function connect(needId,volId){
   const n=needs.find(x=>x.id===needId),v=vols.find(x=>x.id===volId);
   if(!n||!v||n.matchedVolId)return;
@@ -427,25 +431,24 @@ $("list").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.find){openPanels.has(d.find)?openPanels.delete(d.find):openPanels.add(d.find);render()}
   else if(d.connect)connect(d.connect,d.vol);
+  else if(d.chat)openChat(d.chat);
   else if(d.del)removeNeed(d.del);
   else if(d.delvol)removeVol();
   else if(d.act==="signin")signIn();
   else if(d.act==="new-need")openForm("need");
   else if(d.act==="new-vol"||d.act==="edit-vol")openForm("vol");
-  else if(d.act==="clear-filters"){cat="";q="";$("search").value="";render()}
+  else if(d.act==="clear-filters"){cat="";q="";appOnly=false;$("appOnly").checked=false;$("search").value="";render()}
 });
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.cat;render()});
 $("search").addEventListener("input",e=>{q=e.target.value.trim();render()});
 $("tabR").onclick=()=>{tab="needs";render()};
 $("tabV").onclick=()=>{tab="vols";render()};
 
-/* Theme */
 const effTheme=()=>document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 function syncTheme(){const dark=effTheme()==="dark";const b=$("theme");b.innerHTML=ico(dark?IC.sun:IC.moon,18);b.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme")}
 $("theme").onclick=()=>{document.documentElement.dataset.theme=effTheme()==="dark"?"light":"dark";syncTheme()};
 $("place").innerHTML=ico(IC.pin,14)+AREA;
 
-/* Forms */
 const dlg=$("dlg"),form=$("form");
 function openForm(kind){
   if(!me){pending=kind;signIn();return}
@@ -481,7 +484,7 @@ function openForm(kind){
       btn.disabled=true;
       try{
         const ref=doc(collection(db,"needs")),b=writeBatch(db);
-        b.set(ref,{ownerId:me.uid,ownerName:me.displayName||"",title,cat:$("f3").value,when,urgent:$("f6").checked,created:Date.now(),matchedVolId:null});
+        b.set(ref,{ownerId:me.uid,ownerName:me.displayName||"",title,cat:$("f3").value,when,urgent:$("f6").checked,created:Date.now(),matchedVolId:null,approved:isSchool(me)});
         b.set(doc(db,"needs",ref.id,"private","address"),{address});
         await b.commit();addr[ref.id]=address;toast("Request posted");tab="needs";
       }catch(e){btn.disabled=false;fail(e);return}
@@ -489,7 +492,7 @@ function openForm(kind){
       const cats=[...form.querySelectorAll("input[name=c]:checked")].map(x=>x.value);
       if(!cats.length){$("err").textContent="Pick at least one thing you can help with.";return}
       btn.disabled=true;
-      try{await setDoc(doc(db,"vols",me.uid),{name:me.displayName||"",cats,when,updated:Date.now()});toast(mineVol?"Offer updated":"You're on the volunteer list");tab="vols"}
+      try{await setDoc(doc(db,"vols",me.uid),{name:me.displayName||"",cats,when,updated:Date.now(),approved:isSchool(me)});toast(mineVol?"Offer updated":"You're on the volunteer list");tab="vols"}
       catch(e){btn.disabled=false;fail(e);return}
     }
     cat="";q="";$("search").value="";dlg.close();render();
@@ -500,6 +503,30 @@ function openForm(kind){
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("openNeed").onclick=()=>openForm("need");
 $("openVol").onclick=()=>openForm("vol");
+
+/* Chat: only the requester and their matched volunteer */
+const cdlg=$("cdlg");
+function stopChat(){if(chatUnsub){chatUnsub();chatUnsub=null}}
+function openChat(id){
+  const n=needs.find(x=>x.id===id);if(!n||!me)return;
+  stopChat();chatId=id;
+  const other=me.uid===n.ownerId?nameOf(n.matchedVolId,n.matchedVolName):nameOf(n.ownerId,n.ownerName);
+  $("ctitle").textContent="Chat with "+other;$("csub").textContent=n.title+" · "+n.when;$("cmsgs").innerHTML="";
+  chatUnsub=onSnapshot(query(collection(db,"needs",id,"messages"),orderBy("created")),s=>{
+    const box=$("cmsgs");
+    box.innerHTML=s.docs.length?s.docs.map(d=>{const m=d.data();return `<div class="msg${m.uid===me.uid?" me":""}"><small>${esc(m.uid===me.uid?"You":m.name)}</small>${esc(m.text)}</div>`}).join(""):'<p class="hint">No messages yet. Say hi.</p>';
+    box.scrollTop=box.scrollHeight;
+  },e=>{console.error(e);toast("Chat couldn't load. Publish the new database rules.")});
+  cdlg.showModal();$("cin").focus();
+}
+$("cform").onsubmit=async ev=>{
+  ev.preventDefault();const t=$("cin").value.trim();if(!t||!chatId)return;$("cin").value="";
+  try{await addDoc(collection(db,"needs",chatId,"messages"),{uid:me.uid,name:me.displayName||"Neighbor",text:t.slice(0,500),created:Date.now()})}catch(e){fail(e)}
+};
+$("cclose").onclick=()=>cdlg.close();
+cdlg.addEventListener("close",()=>{stopChat();chatId=null});
+cdlg.addEventListener("click",e=>{if(e.target===cdlg)cdlg.close()});
+$("appOnly").onchange=e=>{appOnly=e.target.checked;render()};
 
 syncTheme();render();
 </script>
