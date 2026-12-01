@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Livingston Helpers</title>
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{
@@ -161,6 +164,23 @@ footer b{display:block;color:var(--ink);margin-bottom:2px}
 .chatform input{flex:1;min-width:0}
 
 body{margin:0}
+.bar-right{flex-wrap:wrap;justify-content:flex-end}
+.impact{padding-top:8px}.impact h2{font-size:1.2rem;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile b{display:block;font:800 1.6rem/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:.85rem}
+.bars{margin-top:14px;display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,150px) 1fr 36px;gap:10px;align-items:center;font-size:.9rem}
+.bar-row i{display:block;height:10px;border-radius:99px;background:var(--help);min-width:4px}
+.bar-row span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.chatbar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--danger);margin-left:6px}
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.tips{padding-left:18px;margin:8px 0;display:grid;gap:6px}
+.row2{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0}
+@media print{body>*:not(#hdlg){display:none!important}#hdlg{position:static;max-width:none;width:100%;max-height:none}#hdlg::backdrop{display:none}.noprint{display:none!important}}
 [hidden]{display:none!important}
 </style>
 
@@ -172,6 +192,8 @@ body{margin:0}
     <div class="bar-right">
       <span class="place" id="place"></span>
       <span class="place" id="who" hidden></span>
+      <button class="btn sm" id="hoursBtn" type="button" hidden>My hours</button>
+      <button class="btn sm" id="safeBtn" type="button">Safety</button>
       <button class="btn sm" id="authBtn" type="button">Sign in with Google</button>
       <button class="icon-btn" id="theme" type="button" aria-label="Switch theme"></button>
     </div>
@@ -204,9 +226,16 @@ body{margin:0}
     </aside>
   </section>
 
+  <section class="impact" id="impact" aria-label="Community impact" hidden>
+    <h2>Community impact</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
   <section class="board" aria-label="Community board">
     <div id="status"></div>
     <div id="mine"></div>
+    <div id="alerts"></div>
     <div class="controls">
       <div class="seg" role="tablist" aria-label="Board view">
         <button role="tab" id="tabR" type="button" aria-selected="true" aria-controls="list">Requests <span class="n" id="nR">0</span></button>
@@ -234,9 +263,12 @@ body{margin:0}
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><form id="form" class="sheet"></form></dialog>
+<dialog id="hdlg" aria-labelledby="htitle"><div class="sheet" id="hbody"></div></dialog>
+<dialog id="sdlg" aria-labelledby="stitle"><div class="sheet" id="sbody"></div></dialog>
 <dialog id="cdlg" aria-labelledby="ctitle"><div class="sheet">
   <div class="sheet-head"><div><h2 id="ctitle">Chat</h2><p class="sub" id="csub"></p></div><button class="icon-btn" type="button" id="cclose" aria-label="Close">×</button></div>
   <div class="msgs" id="cmsgs" aria-live="polite"></div>
+  <div class="chatbar"><label class="hint" style="margin:0"><input type="checkbox" id="snd" checked> Sound</label><span style="flex:1"></span><button class="btn sm" type="button" id="cReport">Report</button><button class="btn sm danger" type="button" id="cBlock">Block</button></div>
   <form id="cform" class="chatform"><input type="text" id="cin" maxlength="500" placeholder="Write a message" autocomplete="off" aria-label="Message"><button class="btn primary" type="submit">Send</button></form>
 </div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -244,7 +276,7 @@ body{margin:0}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDdzv_gd1Yf2NY94MlXp016Kb5kStj59aA",
@@ -278,6 +310,7 @@ let me=null,authReady=false,needs=[],vols=[],unsubs=[],pending=null;
 const addr={};
 const loaded={needs:false,vols:false};
 let tab="needs",cat="",q="",statusMsg="",appOnly=false,chatId=null,chatUnsub=null;
+let blocked={},chatOther=null;
 const openPanels=new Set();
 
 const nameOf=(id,name)=>(me&&id===me.uid?(me.displayName||name||"You"):(name||"A neighbor"));
@@ -285,15 +318,17 @@ function initials(name){const p=String(name||"N").trim().split(/\s+/);return esc
 function score(n,v){let s=v.cats.includes(n.cat)?3:0;if(!s)return 0;if(n.urgent)s+=1;return s}
 const fmtH=x=>String(Math.round((+x||0)*100)/100);
 const volHours=id=>needs.reduce((t,n)=>t+(n.completed&&n.matchedVolId===id?(+n.hours||0):0),0);
+const volVerified=id=>needs.reduce((t,n)=>t+(n.confirmed&&n.matchedVolId===id?(+n.hours||0):0),0);
+const safeRow=(uid,name,kind,id)=>`<div class="row"><button class="btn sm" type="button" data-report="${kind}|${esc(id)}|${esc(uid)}">Report</button><button class="btn sm" type="button" data-block="${esc(uid)}" data-name="${esc(name||"")}">Block</button></div>`;
 const matchesQuery=t=>!q||t.toLowerCase().includes(q.toLowerCase());
 const whenLine=w=>`<span>${ico(IC.clock)}${esc(w)}</span><span>${ico(IC.pin)}${AREA}</span>`;
 
 function panel(n){
-  const r=vols.filter(v=>v.id!==me.uid&&Array.isArray(v.cats)).map(v=>({v,s:score(n,v)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,3);
+  const r=vols.filter(v=>v.id!==me.uid&&!blocked[v.id]&&Array.isArray(v.cats)).map(v=>({v,s:score(n,v)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,3);
   if(!r.length)return `<div class="panel"><h4>Best matches</h4><p class="hint" style="margin:2px 4px 4px">No volunteer offers ${esc(n.cat)} yet. Share this page to recruit some.</p></div>`;
   return `<div class="panel"><h4>Best matches</h4>`+r.map(x=>`<div class="cand">
     <div class="line"><b>${esc(nameOf(x.v.id,x.v.name))}${x.v.approved?BADGE:""}</b><button class="btn sm primary" type="button" data-connect="${esc(n.id)}" data-vol="${esc(x.v.id)}">Connect</button></div>
-    <div class="meta"><span>${ico(IC.clock)}${esc(x.v.when)}</span></div>
+    <div class="meta"><span>${ico(IC.clock)}${esc(x.v.when)}</span>${x.v.minor?"<span>Teen volunteer, parent aware. Consider meeting at the door with another adult home.</span>":""}</div>
     <div class="tags">${x.v.cats.map(c=>`<span class="tag${c===n.cat?" hit":""}">${esc(c)}</span>`).join("")}</div></div>`).join("")+`</div>`;
 }
 function needCard(n){
@@ -302,21 +337,21 @@ function needCard(n){
   let foot="";
   if(n.matchedVolId){
     const a=addr[n.id];
-    foot=`<div class="matched-box">${ico(IC.check,20)}<div><b>${n.completed?"Completed by ":"Matched with "}${esc(nameOf(n.matchedVolId,n.matchedVolName))}</b>${n.completed?`<small>${fmtH(n.hours)} volunteer hours logged</small>`:""}${a?`<small>Address: ${esc(a)}</small>`:'<small>Address shared with the volunteer</small>'}</div></div><div class="row">${(mine||n.matchedVolId===me.uid)?`<button class="btn sm primary" type="button" data-chat="${esc(n.id)}">Chat</button>`:""}${n.matchedVolId===me.uid&&!n.completed?`<button class="btn sm primary" type="button" data-done="${esc(n.id)}">Mark complete</button>`:""}${del}</div>`;
+    foot=`<div class="matched-box">${ico(IC.check,20)}<div><b>${n.completed?"Completed by ":"Matched with "}${esc(nameOf(n.matchedVolId,n.matchedVolName))}</b>${n.completed?`<small>${fmtH(n.hours)} volunteer hours logged${n.confirmed?" · confirmed by requester":" · awaiting confirmation"}</small>`:""}${a?`<small>Address: ${esc(a)}</small>`:'<small>Address shared with the volunteer</small>'}</div></div><div class="row">${(mine||n.matchedVolId===me.uid)?`<button class="btn sm primary" type="button" data-chat="${esc(n.id)}">Chat${unread.has(n.id)?'<span class="dot"></span>':""}</button>`:""}${n.matchedVolId===me.uid&&!n.completed?`<button class="btn sm primary" type="button" data-done="${esc(n.id)}">Mark complete</button>`:""}${mine&&n.completed&&!n.confirmed?`<button class="btn sm primary" type="button" data-confirm="${esc(n.id)}">Confirm ${fmtH(n.hours)} hours</button>`:""}${del}</div>`;
   }else if(mine){
     foot=`<div class="row"><button class="btn sm" type="button" data-find="${esc(n.id)}" aria-expanded="${open}">${open?"Hide matches":"Find volunteers"}</button>${del}</div>${open?panel(n):""}`;
   }
   return `<article class="card"><div class="top"><div class="av" aria-hidden="true">${initials(n.ownerName)}</div><div class="who"><span class="kind">Needs help</span><b>${esc(nameOf(n.ownerId,n.ownerName))}${n.approved?BADGE:""}${mine?' <span class="you">you</span>':""}</b></div></div>
     <h3>${esc(n.title)}</h3>
     <div class="tags"><span class="tag">${esc(n.cat)}</span>${n.urgent?'<span class="tag urg">Urgent</span>':""}</div>
-    <div class="meta">${whenLine(n.when)}</div>${foot}</article>`;
+    <div class="meta">${whenLine(n.when)}</div>${foot}${mine?"":safeRow(n.ownerId,n.ownerName,"request",n.id)}</article>`;
 }
 function volCard(v){
   const mine=me&&v.id===me.uid;
   const act=mine?`<div class="row"><button class="btn sm" type="button" data-act="edit-vol">Edit</button><button class="btn sm danger" type="button" data-delvol="1">Remove</button></div>`:"";
   return `<article class="card v"><div class="top"><div class="av" aria-hidden="true">${initials(v.name)}</div><div class="who"><span class="kind">Volunteer</span><b>${esc(nameOf(v.id,v.name))}${v.approved?BADGE:""}${mine?' <span class="you">you</span>':""}</b></div></div>
     <div class="tags">${v.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>
-    <div class="meta">${whenLine(v.when)}</div>${volHours(v.id)?`<div class="meta"><span>${ico(IC.check)}${fmtH(volHours(v.id))} volunteer hours</span></div>`:""}${act}</article>`;
+    <div class="meta">${whenLine(v.when)}</div>${volHours(v.id)?`<div class="meta"><span>${ico(IC.check)}${fmtH(volHours(v.id))} volunteer hours (${fmtH(volVerified(v.id))} verified)</span></div>`:""}${mine?"":safeRow(v.id,v.name,"volunteer",v.id)}${act}</article>`;
 }
 
 function render(){
@@ -325,6 +360,7 @@ function render(){
   $("sVol").textContent=signedIn?vols.length:"–";
   $("sMatch").textContent=signedIn?needs.filter(n=>n.matchedVolId).length:"–";
   $("sHrs").textContent=signedIn?fmtH(needs.reduce((t,n)=>t+(n.completed?(+n.hours||0):0),0)):"–";
+  renderImpact(signedIn);
   $("nR").textContent=signedIn?needs.length:0;$("nV").textContent=signedIn?vols.length:0;
   $("tabR").setAttribute("aria-selected",tab==="needs");$("tabV").setAttribute("aria-selected",tab==="vols");
   $("chips").innerHTML=['<button class="chip" type="button" data-cat="" aria-pressed="'+(cat==="")+'">All</button>']
@@ -345,11 +381,11 @@ function render(){
   }
   let items,html;
   if(tab==="needs"){
-    items=needs.filter(n=>(!cat||n.cat===cat)&&(!appOnly||n.approved)&&matchesQuery(n.title+" "+(n.ownerName||"")+" "+n.cat));
+    items=needs.filter(n=>(!cat||n.cat===cat)&&!blocked[n.ownerId]&&(!appOnly||n.approved)&&matchesQuery(n.title+" "+(n.ownerName||"")+" "+n.cat));
     html=items.map(needCard).join("");
     $("count").textContent=items.length+(items.length===1?" request":" requests")+(cat?" in "+cat:"");
   }else{
-    items=vols.filter(v=>Array.isArray(v.cats)&&(!cat||v.cats.includes(cat))&&(!appOnly||v.approved)&&matchesQuery((v.name||"")+" "+v.cats.join(" ")));
+    items=vols.filter(v=>Array.isArray(v.cats)&&(!cat||v.cats.includes(cat))&&!blocked[v.id]&&(!appOnly||v.approved)&&matchesQuery((v.name||"")+" "+v.cats.join(" ")));
     html=items.map(volCard).join("");
     $("count").textContent=items.length+(items.length===1?" volunteer":" volunteers")+(cat?" offering "+cat:"");
   }
@@ -403,8 +439,9 @@ async function loadAddresses(){
 }
 function start(){
   stop();loaded.needs=loaded.vols=false;
+  unsubs.push(onSnapshot(doc(db,"users",me.uid),s=>{blocked=(s.exists()&&s.data().blocked)||{};render()},e=>console.error(e)));
   unsubs.push(onSnapshot(query(collection(db,"needs"),orderBy("created","desc"),limit(200)),s=>{
-    needs=s.docs.map(d=>({id:d.id,...d.data()}));loaded.needs=true;statusMsg="";render();loadAddresses();
+    needs=s.docs.map(d=>({id:d.id,...d.data()}));loaded.needs=true;statusMsg="";render();loadAddresses();syncWatchers();notifyMatches();
   },onErr));
   unsubs.push(onSnapshot(query(collection(db,"vols"),orderBy("updated","desc"),limit(200)),s=>{
     vols=s.docs.map(d=>({id:d.id,...d.data()}));loaded.vols=true;render();
@@ -413,7 +450,7 @@ function start(){
 onAuthStateChanged(auth,u=>{
   me=u;authReady=true;
   if(u){start();if(pending){const k=pending;pending=null;openForm(k)}}
-  else{stop();needs=[];vols=[];Object.keys(addr).forEach(k=>delete addr[k])}
+  else{stop();needs=[];vols=[];Object.keys(addr).forEach(k=>delete addr[k]);blocked={};stopWatchers();primed=false;seenMatch.clear();seenDone.clear()}
   render();
 });
 
@@ -437,6 +474,9 @@ $("list").addEventListener("click",e=>{
   else if(d.connect)connect(d.connect,d.vol);
   else if(d.chat)openChat(d.chat);
   else if(d.done)openDone(d.done);
+  else if(d.confirm)confirmHours(d.confirm);
+  else if(d.report){const [k,i,u]=d.report.split("|");openReport(k,i,u)}
+  else if(d.block)blockUser(d.block,d.name);
   else if(d.del)removeNeed(d.del);
   else if(d.delvol)removeVol();
   else if(d.act==="signin")signIn();
@@ -472,8 +512,9 @@ function openForm(kind){
   <div class="town">${ico(IC.pin)}${AREA}</div>
   ${need?`<label class="f" for="f7">Street address</label>
   <input type="text" id="f7" required maxlength="90" autocomplete="street-address" placeholder="Example: 25 Maple St">
-  <p class="hint">Livingston, NJ addresses only. Only you and the volunteer you connect with can see it.</p>`:""}
-  <label class="f" for="f5">${need?"When do you need it?":"When are you free?"}</label>
+  <p class="hint">Livingston, NJ addresses only. Only you and the volunteer you connect with can see it.</p>
+  <p class="hint">Safety: meet at the door or in a public place, and have another adult home if you can.</p>`:""}
+  ${need?"":`<label class="f" for="f8">Age group</label><select id="f8"><option value="adult"${mineVol&&mineVol.minor?"":" selected"}>18 or older</option><option value="minor"${mineVol&&mineVol.minor?" selected":""}>Under 18</option></select><label class="urgent" for="f9"><input type="checkbox" id="f9"${mineVol&&mineVol.parentOk?" checked":""}> A parent or guardian knows I'm volunteering (required if under 18)</label>`}<label class="f" for="f5">${need?"When do you need it?":"When are you free?"}</label>
   <input type="text" id="f5" required maxlength="40" value="${mineVol?esc(mineVol.when):""}" placeholder="${need?"Example: Thursday morning":"Example: Weeknights after 6"}">
   <div class="err" id="err" role="alert"></div>
   <div class="actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn primary" type="submit" id="submitBtn">${need?"Post request":mineVol?"Save changes":"Join as volunteer"}</button></div>`;
@@ -496,8 +537,10 @@ function openForm(kind){
     }else{
       const cats=[...form.querySelectorAll("input[name=c]:checked")].map(x=>x.value);
       if(!cats.length){$("err").textContent="Pick at least one thing you can help with.";return}
+      const minor=$("f8").value==="minor";
+      if(minor&&!$("f9").checked){$("err").textContent="Volunteers under 18 need a parent or guardian's OK. Check the box to continue.";return}
       btn.disabled=true;
-      try{await setDoc(doc(db,"vols",me.uid),{name:me.displayName||"",cats,when,updated:Date.now(),approved:isSchool(me)});toast(mineVol?"Offer updated":"You're on the volunteer list");tab="vols"}
+      try{await setDoc(doc(db,"vols",me.uid),{name:me.displayName||"",cats,when,updated:Date.now(),approved:isSchool(me),minor,parentOk:minor&&$("f9").checked});toast(mineVol?"Offer updated":"You're on the volunteer list");tab="vols"}
       catch(e){btn.disabled=false;fail(e);return}
     }
     cat="";q="";$("search").value="";dlg.close();render();
@@ -508,6 +551,124 @@ function openForm(kind){
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("openNeed").onclick=()=>openForm("need");
 $("openVol").onclick=()=>openForm("vol");
+
+/* ---- Sound, notifications, safety, hours report, impact ---- */
+let actx;
+const unlockAudio=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch{}};
+addEventListener("pointerdown",unlockAudio);addEventListener("keydown",unlockAudio);
+const soundOn=()=>{try{return localStorage.getItem("snd")!=="0"}catch{return true}};
+function ding(){
+  if(!soundOn())return;
+  try{unlockAudio();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1320,t+.1);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.42)}catch{}
+}
+$("snd").onchange=e=>{try{localStorage.setItem("snd",e.target.checked?"1":"0")}catch{}};
+
+const watchers=new Map(),unread=new Set(),seenMatch=new Set(),seenDone=new Set();let primed=false;
+function stopWatchers(){watchers.forEach(u=>u());watchers.clear();unread.clear()}
+function syncWatchers(){
+  if(!me)return;
+  const want=new Set(needs.filter(n=>n.matchedVolId&&(n.ownerId===me.uid||n.matchedVolId===me.uid)).map(n=>n.id));
+  watchers.forEach((u,id)=>{if(!want.has(id)){u();watchers.delete(id)}});
+  want.forEach(id=>{
+    if(watchers.has(id))return;
+    let first=true;
+    watchers.set(id,onSnapshot(query(collection(db,"needs",id,"messages"),orderBy("created","desc"),limit(1)),s=>{
+      if(first){first=false;return}
+      s.docChanges().forEach(ch=>{
+        if(ch.type!=="added")return;const m=ch.doc.data();
+        if(m.uid===me.uid||blocked[m.uid]||ch.doc.metadata.hasPendingWrites)return;
+        const open=chatId===id&&cdlg.open&&!document.hidden;
+        ding();
+        if(!open){unread.add(id);toast("New message from "+(m.name||"a neighbor"));render()}
+        if(document.hidden)document.title="(new message) Livingston Helpers";
+      });
+    },e=>console.error(e)));
+  });
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title="Livingston Helpers"});
+function notifyMatches(){
+  let hit=null;
+  needs.forEach(n=>{
+    if(n.matchedVolId===me.uid&&!seenMatch.has(n.id)){seenMatch.add(n.id);if(primed)hit="You've been matched with "+nameOf(n.ownerId,n.ownerName)}
+    if(n.ownerId===me.uid&&n.completed&&!seenDone.has(n.id)){seenDone.add(n.id);if(primed)hit=nameOf(n.matchedVolId,n.matchedVolName)+" logged "+fmtH(n.hours)+" hours. Please confirm."}
+  });
+  primed=true;if(hit){toast(hit);ding()}
+}
+
+async function confirmHours(id){
+  try{await updateDoc(doc(db,"needs",id),{confirmed:true,confirmedAt:Date.now()});toast("Hours confirmed. Thank you!")}catch(e){fail(e)}
+}
+async function blockUser(uid,name){
+  if(!uid||uid===me.uid)return;
+  if(!confirm("Block "+(name||"this person")+"? You won't see their posts or messages."))return;
+  try{await setDoc(doc(db,"users",me.uid),{blocked:{[uid]:name||"Neighbor"}},{merge:true});toast("Blocked "+(name||"user"));if(chatOther&&chatOther.uid===uid&&cdlg.open)cdlg.close()}catch(e){fail(e)}
+}
+async function unblockUser(uid){try{await updateDoc(doc(db,"users",me.uid),{["blocked."+uid]:deleteField()});toast("Unblocked")}catch(e){fail(e)}}
+function openReport(kind,id,uid){
+  if(!me)return;
+  form.innerHTML=`<div class="sheet-head"><div><h2 id="dlgTitle">Report a problem</h2><p class="sub">Reports are private. We use them to keep the board safe.</p></div>
+    <button class="icon-btn" type="button" id="close" aria-label="Close">${ico(IC.x,18)}</button></div>
+  <label class="f" for="rr">What's the problem?</label>
+  <select id="rr"><option>Unsafe or threatening</option><option>Harassment</option><option>Fake or spam</option><option>Asking for money</option><option>Other</option></select>
+  <label class="f" for="rd">Details (optional)</label>
+  <input type="text" id="rd" maxlength="300" placeholder="What happened?">
+  <div class="err" id="err" role="alert"></div>
+  <div class="actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn primary" type="submit" id="submitBtn">Send report</button></div>`;
+  $("cancel").onclick=$("close").onclick=()=>dlg.close();
+  form.onsubmit=async ev=>{
+    ev.preventDefault();$("submitBtn").disabled=true;
+    try{await addDoc(collection(db,"reports"),{kind,targetId:id,targetUid:uid||"",reason:$("rr").value,details:$("rd").value.trim().slice(0,300),by:me.uid,created:Date.now()});dlg.close();toast("Report sent. Thank you.")}
+    catch(e){$("submitBtn").disabled=false;fail(e)}
+  };
+  dlg.showModal();
+}
+const sdlg=$("sdlg");
+function openSafety(){
+  const b=Object.entries(blocked);
+  $("sbody").innerHTML=`<div class="sheet-head"><h2 id="stitle">Staying safe</h2><button class="icon-btn" type="button" id="sclose" aria-label="Close">${ico(IC.x,18)}</button></div>
+  <ul class="tips"><li>Meet at the door or in a public place, with another adult home when possible.</li><li>Tell a parent or friend where you're going and when.</li><li>Volunteers never need money, passwords or bank details. Don't share them.</li><li>Use the in-app chat. Keep phone numbers and other contact details private until you trust the person.</li><li>Volunteers under 18 need a parent or guardian's OK.</li><li>Use Report or Block if anything feels wrong. In an emergency, call 911.</li></ul>
+  <h3 style="font-size:1.05rem;margin-top:8px">Blocked people</h3>
+  ${me?(b.length?b.map(([u,n])=>`<div class="row2"><span>${esc(n)}</span><button class="btn sm" type="button" data-unblock="${esc(u)}">Unblock</button></div>`).join(""):'<p class="hint">You haven\'t blocked anyone.</p>'):'<p class="hint">Sign in to block people.</p>'}`;
+  $("sclose").onclick=()=>sdlg.close();sdlg.showModal();
+}
+$("sbody").addEventListener("click",async e=>{const u=e.target.dataset.unblock;if(u){await unblockUser(u);const r=e.target.closest(".row2");if(r)r.remove()}});
+$("safeBtn").onclick=openSafety;
+sdlg.addEventListener("click",e=>{if(e.target===sdlg)sdlg.close()});
+
+const hdlg=$("hdlg");
+function openHours(){
+  const rows=needs.filter(n=>n.completed&&n.matchedVolId===me.uid).sort((a,b)=>(a.completedAt||0)-(b.completedAt||0));
+  const tot=rows.reduce((t,n)=>t+(+n.hours||0),0),ver=rows.filter(n=>n.confirmed).reduce((t,n)=>t+(+n.hours||0),0);
+  const dt=t=>t?new Date(t).toLocaleDateString():"";
+  $("hbody").innerHTML=`<div class="sheet-head"><div><h2 id="htitle">Volunteer hours report</h2><p class="sub">${esc(me.displayName||"Volunteer")}${isSchool(me)?" · verified lps-students.org account":""}<br>Livingston Helpers · generated ${new Date().toLocaleDateString()}</p></div><button class="icon-btn noprint" type="button" id="hclose" aria-label="Close">${ico(IC.x,18)}</button></div>
+  ${rows.length?`<table class="tbl"><thead><tr><th>Date</th><th>Task</th><th>Requester</th><th>Hours</th><th>Status</th></tr></thead><tbody>${rows.map(n=>`<tr><td>${dt(n.completedAt)}</td><td>${esc(n.title)}</td><td>${esc(n.ownerName||"Neighbor")}</td><td>${fmtH(n.hours)}</td><td>${n.confirmed?"Confirmed":"Self-reported"}</td></tr>`).join("")}</tbody></table>
+  <p style="margin-top:12px"><b>Total: ${fmtH(tot)} hours</b> (${fmtH(ver)} confirmed by the people helped)</p>`:'<p class="hint">No completed tasks yet. Hours show up here after you mark a task complete.</p>'}
+  <p class="hint">Hours are logged by the volunteer and confirmed by the person helped. This is not an official school record. Ask your school how to submit it.</p>
+  <div class="actions noprint"><button class="btn primary" type="button" id="hprint">Print / Save as PDF</button></div>`;
+  $("hclose").onclick=()=>hdlg.close();$("hprint").onclick=()=>window.print();hdlg.showModal();
+}
+$("hoursBtn").onclick=openHours;
+hdlg.addEventListener("click",e=>{if(e.target===hdlg)hdlg.close()});
+
+function renderImpact(signedIn){
+  $("hoursBtn").hidden=!signedIn;$("impact").hidden=!signedIn;
+  const pend=signedIn?needs.filter(n=>n.ownerId===me.uid&&n.completed&&!n.confirmed):[];
+  $("alerts").innerHTML=(pend.length||unread.size)?`<div class="notice">${ico(IC.check,20)}<div><b>Needs your attention</b>${pend.length?`<div>${pend.length} task${pend.length>1?"s":""} waiting for you to confirm volunteer hours.</div>`:""}${unread.size?`<div>${unread.size} chat${unread.size>1?"s":""} with new messages.</div>`:""}</div></div>`:"";
+  if(!signedIn)return;
+  const done=needs.filter(n=>n.completed),sum=a=>a.reduce((t,n)=>t+(+n.hours||0),0);
+  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
+  const tiles=[[fmtH(sum(done)),"hours given"],[fmtH(sum(done.filter(n=>n.confirmed))),"hours confirmed"],[done.length,"tasks completed"],[fmtH(sum(done.filter(n=>(n.completedAt||0)>=m0.getTime()))),"hours this month"],[vols.length,"volunteers"],[vols.filter(v=>v.approved).length,"approved students"]];
+  $("tiles").innerHTML=tiles.map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join("");
+  const c={};needs.forEach(n=>{c[n.cat]=(c[n.cat]||0)+1});
+  const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top.length?top[0][1]:1;
+  $("bars").innerHTML=top.length?'<div class="hint" style="margin:0">Most requested help</div>'+top.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><i style="width:${Math.max(4,Math.round(v/mx*100))}%"></i><span>${v}</span></div>`).join(""):"";
+}
+$("cReport").onclick=()=>{if(chatOther)openReport("chat",chatId,chatOther.uid)};
+$("cBlock").onclick=()=>{if(chatOther)blockUser(chatOther.uid,chatOther.name)};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* Volunteer marks a task complete and logs hours */
 function openDone(id){
@@ -536,15 +697,16 @@ const cdlg=$("cdlg");
 function stopChat(){if(chatUnsub){chatUnsub();chatUnsub=null}}
 function openChat(id){
   const n=needs.find(x=>x.id===id);if(!n||!me)return;
-  stopChat();chatId=id;
+  stopChat();chatId=id;unread.delete(id);
   const other=me.uid===n.ownerId?nameOf(n.matchedVolId,n.matchedVolName):nameOf(n.ownerId,n.ownerName);
+  chatOther={uid:me.uid===n.ownerId?n.matchedVolId:n.ownerId,name:other};$("snd").checked=soundOn();
   $("ctitle").textContent="Chat with "+other;$("csub").textContent=n.title+" · "+n.when;$("cmsgs").innerHTML="";
   const box=$("cmsgs");
   box.innerHTML='<p class="hint" id="cempty">No messages yet. Say hi.</p>';
   chatUnsub=onSnapshot(query(collection(db,"needs",id,"messages"),orderBy("created")),s=>{
     s.docChanges().forEach(ch=>{
       if(ch.type!=="added")return;
-      const m=ch.doc.data(),e=$("cempty");if(e)e.remove();
+      const m=ch.doc.data();if(blocked[m.uid])return;const e=$("cempty");if(e)e.remove();
       const div=document.createElement("div");
       div.className="msg"+(m.uid===me.uid?" me":"");
       div.innerHTML=`<small>${esc(m.uid===me.uid?"You":m.name)}</small>${esc(m.text)}`;
