@@ -74,7 +74,7 @@ p{margin:0}
 .seg .n{font-size:.8rem;font-variant-numeric:tabular-nums;background:var(--line);border-radius:99px;padding:1px 8px;color:var(--ink)}
 .search{position:relative;flex:1 1 220px;max-width:360px;min-width:0}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-input[type=text],input[type=search],select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+input[type=text],input[type=search],input[type=number],select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
 .search input{padding-left:38px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{font:600 .88rem var(--font-body);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer;min-height:36px}
@@ -191,6 +191,7 @@ body{margin:0}
         <div><b id="sOpen">0</b>open requests</div>
         <div><b id="sVol">0</b>volunteers</div>
         <div><b id="sMatch">0</b>matches made</div>
+        <div><b id="sHrs">0</b>volunteer hours</div>
       </div>
     </div>
     <aside class="how" aria-label="How it works">
@@ -243,7 +244,7 @@ body{margin:0}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDdzv_gd1Yf2NY94MlXp016Kb5kStj59aA",
@@ -255,7 +256,7 @@ const firebaseConfig={
 };
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-const db=getFirestore(app);
+const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
 
 const CATS=["Groceries & errands","Tech help","Rides","Tutoring","Home repair","Companionship","Translation","Meals","Snow shoveling"];
 const AREA="Livingston, NJ";
@@ -282,6 +283,8 @@ const openPanels=new Set();
 const nameOf=(id,name)=>(me&&id===me.uid?(me.displayName||name||"You"):(name||"A neighbor"));
 function initials(name){const p=String(name||"N").trim().split(/\s+/);return esc(((p[0]||"N")[0]+(p[1]?p[1][0]:"")).toUpperCase())}
 function score(n,v){let s=v.cats.includes(n.cat)?3:0;if(!s)return 0;if(n.urgent)s+=1;return s}
+const fmtH=x=>String(Math.round((+x||0)*100)/100);
+const volHours=id=>needs.reduce((t,n)=>t+(n.completed&&n.matchedVolId===id?(+n.hours||0):0),0);
 const matchesQuery=t=>!q||t.toLowerCase().includes(q.toLowerCase());
 const whenLine=w=>`<span>${ico(IC.clock)}${esc(w)}</span><span>${ico(IC.pin)}${AREA}</span>`;
 
@@ -299,7 +302,7 @@ function needCard(n){
   let foot="";
   if(n.matchedVolId){
     const a=addr[n.id];
-    foot=`<div class="matched-box">${ico(IC.check,20)}<div><b>Matched with ${esc(nameOf(n.matchedVolId,n.matchedVolName))}</b>${a?`<small>Address: ${esc(a)}</small>`:'<small>Address shared with the volunteer</small>'}</div></div><div class="row">${(mine||n.matchedVolId===me.uid)?`<button class="btn sm primary" type="button" data-chat="${esc(n.id)}">Chat</button>`:""}${del}</div>`;
+    foot=`<div class="matched-box">${ico(IC.check,20)}<div><b>${n.completed?"Completed by ":"Matched with "}${esc(nameOf(n.matchedVolId,n.matchedVolName))}</b>${n.completed?`<small>${fmtH(n.hours)} volunteer hours logged</small>`:""}${a?`<small>Address: ${esc(a)}</small>`:'<small>Address shared with the volunteer</small>'}</div></div><div class="row">${(mine||n.matchedVolId===me.uid)?`<button class="btn sm primary" type="button" data-chat="${esc(n.id)}">Chat</button>`:""}${n.matchedVolId===me.uid&&!n.completed?`<button class="btn sm primary" type="button" data-done="${esc(n.id)}">Mark complete</button>`:""}${del}</div>`;
   }else if(mine){
     foot=`<div class="row"><button class="btn sm" type="button" data-find="${esc(n.id)}" aria-expanded="${open}">${open?"Hide matches":"Find volunteers"}</button>${del}</div>${open?panel(n):""}`;
   }
@@ -313,7 +316,7 @@ function volCard(v){
   const act=mine?`<div class="row"><button class="btn sm" type="button" data-act="edit-vol">Edit</button><button class="btn sm danger" type="button" data-delvol="1">Remove</button></div>`:"";
   return `<article class="card v"><div class="top"><div class="av" aria-hidden="true">${initials(v.name)}</div><div class="who"><span class="kind">Volunteer</span><b>${esc(nameOf(v.id,v.name))}${v.approved?BADGE:""}${mine?' <span class="you">you</span>':""}</b></div></div>
     <div class="tags">${v.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>
-    <div class="meta">${whenLine(v.when)}</div>${act}</article>`;
+    <div class="meta">${whenLine(v.when)}</div>${volHours(v.id)?`<div class="meta"><span>${ico(IC.check)}${fmtH(volHours(v.id))} volunteer hours</span></div>`:""}${act}</article>`;
 }
 
 function render(){
@@ -321,6 +324,7 @@ function render(){
   $("sOpen").textContent=signedIn?needs.filter(n=>!n.matchedVolId).length:"–";
   $("sVol").textContent=signedIn?vols.length:"–";
   $("sMatch").textContent=signedIn?needs.filter(n=>n.matchedVolId).length:"–";
+  $("sHrs").textContent=signedIn?fmtH(needs.reduce((t,n)=>t+(n.completed?(+n.hours||0):0),0)):"–";
   $("nR").textContent=signedIn?needs.length:0;$("nV").textContent=signedIn?vols.length:0;
   $("tabR").setAttribute("aria-selected",tab==="needs");$("tabV").setAttribute("aria-selected",tab==="vols");
   $("chips").innerHTML=['<button class="chip" type="button" data-cat="" aria-pressed="'+(cat==="")+'">All</button>']
@@ -432,6 +436,7 @@ $("list").addEventListener("click",e=>{
   if(d.find){openPanels.has(d.find)?openPanels.delete(d.find):openPanels.add(d.find);render()}
   else if(d.connect)connect(d.connect,d.vol);
   else if(d.chat)openChat(d.chat);
+  else if(d.done)openDone(d.done);
   else if(d.del)removeNeed(d.del);
   else if(d.delvol)removeVol();
   else if(d.act==="signin")signIn();
@@ -504,6 +509,28 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("openNeed").onclick=()=>openForm("need");
 $("openVol").onclick=()=>openForm("vol");
 
+/* Volunteer marks a task complete and logs hours */
+function openDone(id){
+  const n=needs.find(x=>x.id===id);if(!n||!me||n.matchedVolId!==me.uid||n.completed)return;
+  form.innerHTML=`<div class="sheet-head"><div><h2 id="dlgTitle">Task complete</h2><p class="sub">${esc(n.title)}</p></div>
+    <button class="icon-btn" type="button" id="close" aria-label="Close">${ico(IC.x,18)}</button></div>
+  <label class="f" for="hrs">How many hours did you spend?</label>
+  <input type="number" id="hrs" min="0.25" max="24" step="0.25" inputmode="decimal" required placeholder="Example: 1.5">
+  <p class="hint">Round to the nearest quarter hour. This counts toward your volunteer hours.</p>
+  <div class="err" id="err" role="alert"></div>
+  <div class="actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn primary" type="submit" id="submitBtn">Mark complete</button></div>`;
+  $("cancel").onclick=$("close").onclick=()=>dlg.close();
+  form.onsubmit=async ev=>{
+    ev.preventDefault();
+    const hrs=Math.round(parseFloat($("hrs").value)*4)/4;
+    if(!(hrs>=0.25&&hrs<=24)){$("err").textContent="Enter hours between 0.25 and 24.";return}
+    $("submitBtn").disabled=true;
+    try{await updateDoc(doc(db,"needs",id),{completed:true,hours:hrs,completedAt:Date.now()});dlg.close();toast("Logged "+fmtH(hrs)+" hours. Thank you!")}
+    catch(e){$("submitBtn").disabled=false;fail(e)}
+  };
+  dlg.showModal();$("hrs").focus();
+}
+
 /* Chat: only the requester and their matched volunteer */
 const cdlg=$("cdlg");
 function stopChat(){if(chatUnsub){chatUnsub();chatUnsub=null}}
@@ -512,9 +539,17 @@ function openChat(id){
   stopChat();chatId=id;
   const other=me.uid===n.ownerId?nameOf(n.matchedVolId,n.matchedVolName):nameOf(n.ownerId,n.ownerName);
   $("ctitle").textContent="Chat with "+other;$("csub").textContent=n.title+" · "+n.when;$("cmsgs").innerHTML="";
+  const box=$("cmsgs");
+  box.innerHTML='<p class="hint" id="cempty">No messages yet. Say hi.</p>';
   chatUnsub=onSnapshot(query(collection(db,"needs",id,"messages"),orderBy("created")),s=>{
-    const box=$("cmsgs");
-    box.innerHTML=s.docs.length?s.docs.map(d=>{const m=d.data();return `<div class="msg${m.uid===me.uid?" me":""}"><small>${esc(m.uid===me.uid?"You":m.name)}</small>${esc(m.text)}</div>`}).join(""):'<p class="hint">No messages yet. Say hi.</p>';
+    s.docChanges().forEach(ch=>{
+      if(ch.type!=="added")return;
+      const m=ch.doc.data(),e=$("cempty");if(e)e.remove();
+      const div=document.createElement("div");
+      div.className="msg"+(m.uid===me.uid?" me":"");
+      div.innerHTML=`<small>${esc(m.uid===me.uid?"You":m.name)}</small>${esc(m.text)}`;
+      box.appendChild(div);
+    });
     box.scrollTop=box.scrollHeight;
   },e=>{console.error(e);toast("Chat couldn't load. Publish the new database rules.")});
   cdlg.showModal();$("cin").focus();
@@ -522,6 +557,7 @@ function openChat(id){
 $("cform").onsubmit=async ev=>{
   ev.preventDefault();const t=$("cin").value.trim();if(!t||!chatId)return;$("cin").value="";
   try{await addDoc(collection(db,"needs",chatId,"messages"),{uid:me.uid,name:me.displayName||"Neighbor",text:t.slice(0,500),created:Date.now()})}catch(e){fail(e)}
+  $("cin").focus();
 };
 $("cclose").onclick=()=>cdlg.close();
 cdlg.addEventListener("close",()=>{stopChat();chatId=null});
