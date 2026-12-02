@@ -184,24 +184,6 @@ body{margin:0}
 @media print{body>*:not(#hdlg){display:none!important}#hdlg{position:static;max-width:none;width:100%;max-height:none}#hdlg::backdrop{display:none}.noprint{display:none!important}}
 .map{height:300px;border-radius:14px;margin-top:12px;position:relative;z-index:0}
 a.btn{text-decoration:none}
-
-/* AI assistant */
-.ai-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:12px 18px;min-height:48px;font:700 .98rem var(--font-body);background:var(--ink);color:var(--bg);cursor:pointer;box-shadow:0 6px 20px rgba(10,20,40,.3)}
-.ai-fab:hover{filter:brightness(1.12)}
-.ai-panel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:35;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgba(10,20,40,.35);overflow:hidden}
-.ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
-.ai-head b{font:800 1rem var(--font-display)}
-.ai-head small{display:block;color:var(--muted);font-size:.78rem;font-weight:500}
-.ai-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.ai-msg{max-width:88%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;line-height:1.45}
-.ai-msg.bot{align-self:flex-start;background:var(--surface-2)}
-.ai-msg.user{align-self:flex-end;background:var(--help-soft)}
-.ai-msg.err{background:var(--accent-soft)}
-.ai-sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
-.ai-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
-.ai-form input{flex:1;min-width:0}
-.ai-note{padding:0 12px 10px;color:var(--muted);font-size:.76rem;line-height:1.35}
-@media print{.ai-fab,.ai-panel{display:none!important}}
 [hidden]{display:none!important}
 </style>
 
@@ -293,28 +275,13 @@ a.btn{text-decoration:none}
   <div class="chatbar"><label class="hint" style="margin:0"><input type="checkbox" id="snd" checked> Sound</label><span style="flex:1"></span><button class="btn sm" type="button" id="cReport">Report</button><button class="btn sm danger" type="button" id="cBlock">Block</button></div>
   <form id="cform" class="chatform"><input type="text" id="cin" maxlength="500" placeholder="Write a message" autocomplete="off" aria-label="Message"><button class="btn primary" type="submit">Send</button></form>
 </div></dialog>
-
-<!-- AI assistant (visible only when signed in) -->
-<button class="ai-fab" id="aiFab" type="button" hidden aria-expanded="false" aria-controls="aiPanel">✦ Ask AI</button>
-<section class="ai-panel" id="aiPanel" role="dialog" aria-label="AI assistant" hidden>
-  <div class="ai-head"><div><b>Helpers Assistant</b><small>Answers questions about using this site</small></div><button class="icon-btn" type="button" id="aiClose" aria-label="Close assistant">×</button></div>
-  <div class="ai-log" id="aiLog" role="log" aria-live="polite"></div>
-  <div class="ai-sugg" id="aiSugg">
-    <button class="chip" type="button" data-q="How do I post a request?">How do I post a request?</button>
-    <button class="chip" type="button" data-q="How does matching work?">How does matching work?</button>
-    <button class="chip" type="button" data-q="How do I log volunteer hours?">Log volunteer hours</button>
-  </div>
-  <form class="ai-form" id="aiForm"><label class="sr" for="aiIn">Ask the assistant</label><input type="text" id="aiIn" maxlength="400" placeholder="Ask a question..." autocomplete="off"><button class="btn sm primary" id="aiSend" type="submit">Send</button></form>
-  <p class="ai-note">AI can make mistakes. Never type addresses, phone numbers or passwords here. In an emergency, call 911.</p>
-</section>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" defer></script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {initializeFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc,deleteField} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,setDoc,updateDoc,deleteDoc,getDoc,addDoc,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDdzv_gd1Yf2NY94MlXp016Kb5kStj59aA",
@@ -400,7 +367,6 @@ function render(){
   $("sMatch").textContent=signedIn?needs.filter(n=>n.matchedVolId).length:"–";
   $("sHrs").textContent=signedIn?fmtH(needs.reduce((t,n)=>t+(n.completed?(+n.hours||0):0),0)):"–";
   renderImpact(signedIn);
-  aiSync(signedIn);
   $("nR").textContent=signedIn?needs.length:0;$("nV").textContent=signedIn?vols.length:0;
   $("tabR").setAttribute("aria-selected",tab==="needs");$("tabV").setAttribute("aria-selected",tab==="vols");
   $("chips").innerHTML=['<button class="chip" type="button" data-cat="" aria-pressed="'+(cat==="")+'">All</button>']
@@ -820,79 +786,6 @@ $("cclose").onclick=()=>cdlg.close();
 cdlg.addEventListener("close",()=>{stopChat();chatId=null});
 cdlg.addEventListener("click",e=>{if(e.target===cdlg)cdlg.close()});
 $("appOnly").onchange=e=>{appOnly=e.target.checked;render()};
-
-/* ---- AI assistant (Firebase AI Logic, Gemini). Loaded only when first used, so a problem here can't break the rest of the site. ---- */
-const AI_URL="https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
-const AI_MODEL="gemini-2.5-flash";
-const AI_RULES="You are the helpful assistant for Livingston Helpers, a neighborhood board for Livingston, NJ where neighbors post requests for help and volunteers offer their time. "
- +"How the site works: people sign in with Google. 'I need help' posts a request with a title, category, timing and street address. The street address is private and only the requester and the volunteer they connect with can see it. "
- +"'Find volunteers' on your own request shows the best matching volunteers ranked by category and urgency, and 'Connect' matches you. Matched people can use a private chat, and the volunteer can see a map and distance. "
- +"'I want to volunteer' lets people pick categories and when they are free. Volunteers under 18 need a parent or guardian's OK. After helping, the volunteer taps 'Mark complete' and enters hours, and the requester confirms them. 'My hours' makes a printable report. "
- +"Accounts verified with an lps-students.org Google account get an Approved badge, and there is an 'Approved only' filter. Report and Block buttons are on other people's cards and in chat, and the Safety button lists safety tips. "
- +"Categories: "+CATS.join(", ")+". "
- +"Rules: Keep answers short and friendly. Only help with using this site and general safe-volunteering tips. You cannot see anyone's posts, addresses or accounts, and you cannot post, match or change anything for the user. "
- +"Never ask for or repeat street addresses, phone numbers, passwords or other personal details, and tell people not to type them here. If someone describes an emergency, tell them to call 911. If you are not sure about something, say so instead of guessing.";
-let aiChat=null,aiBusy=false,aiCount=0,aiLast=0;
-const AI_MAX_MSGS=40,AI_COOLDOWN=1500;
-const aiPanel=$("aiPanel"),aiFab=$("aiFab"),aiLog=$("aiLog"),aiIn=$("aiIn");
-
-function aiAdd(who,text,cls){
-  const d=document.createElement("div");
-  d.className="ai-msg "+who+(cls?" "+cls:"");
-  d.textContent=text;
-  aiLog.appendChild(d);aiLog.scrollTop=aiLog.scrollHeight;
-  return d;
-}
-function aiOpen(){
-  aiPanel.hidden=false;aiFab.setAttribute("aria-expanded","true");
-  if(!aiLog.children.length)aiAdd("bot","Hi! I can help you use Livingston Helpers: posting a request, volunteering, matching, hours and safety. What would you like to know?");
-  aiIn.focus();
-}
-function aiClose(){aiPanel.hidden=true;aiFab.setAttribute("aria-expanded","false");aiFab.focus()}
-function aiSync(signedIn){
-  aiFab.hidden=!signedIn;
-  if(!signedIn&&(!aiPanel.hidden||aiLog.children.length)){
-    aiPanel.hidden=true;aiLog.innerHTML="";aiChat=null;aiCount=0;$("aiSugg").hidden=false;
-  }
-}
-async function aiEnsure(){
-  if(aiChat)return;
-  const mod=await import(AI_URL);
-  const ai=mod.getAI(app,{backend:new mod.GoogleAIBackend()});
-  const model=mod.getGenerativeModel(ai,{model:AI_MODEL,systemInstruction:AI_RULES});
-  aiChat=model.startChat();
-}
-async function aiAsk(text){
-  text=text.trim().slice(0,400);
-  if(!text||aiBusy||!me)return;
-  if(aiCount>=AI_MAX_MSGS){aiAdd("bot","That's the limit for one session. Reload the page to start a new chat.","err");return}
-  const now=Date.now();
-  if(now-aiLast<AI_COOLDOWN){return}
-  aiLast=now;aiBusy=true;aiCount++;
-  $("aiSugg").hidden=true;$("aiSend").disabled=true;
-  aiAdd("user",text);
-  const wait=aiAdd("bot","...");
-  try{
-    await aiEnsure();
-    const res=await aiChat.sendMessage(text);
-    wait.textContent=res.response.text()||"Sorry, I don't have an answer for that.";
-  }catch(e){
-    console.error(e);
-    const m=String((e&&e.message)||e);
-    wait.className="ai-msg bot err";
-    if(/AI Logic|API has not been used|PERMISSION_DENIED|403|API_KEY|not enabled/i.test(m))wait.textContent="The assistant isn't switched on yet. The site owner needs to enable AI Logic in the Firebase console.";
-    else if(/429|quota|RESOURCE_EXHAUSTED/i.test(m))wait.textContent="The assistant is busy right now. Please try again in a bit.";
-    else wait.textContent="Sorry, the assistant isn't available right now. Try again in a minute.";
-    aiChat=null;
-  }finally{
-    aiBusy=false;$("aiSend").disabled=false;aiLog.scrollTop=aiLog.scrollHeight;aiIn.focus();
-  }
-}
-aiFab.onclick=()=>{aiPanel.hidden?aiOpen():aiClose()};
-$("aiClose").onclick=aiClose;
-$("aiForm").onsubmit=ev=>{ev.preventDefault();const t=aiIn.value;aiIn.value="";aiAsk(t)};
-$("aiSugg").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b)aiAsk(b.dataset.q)});
-aiPanel.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();aiClose()}});
 
 syncTheme();render();
 </script>
