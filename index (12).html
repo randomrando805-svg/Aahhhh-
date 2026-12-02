@@ -1,1 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livingston Helpers – Neighbors and student volunteers, matched</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f8f5;--surface:#fff;--ink:#10241a;--muted:#55675c;--line:#dbe4dc;--brand:#00461f;--brand-ink:#fff;--brand-soft:#e4efe8;--accent:#a8ae2e;--ok:#5c6410;--ok-soft:#eef0d2;--warn:#8a5a00;--warn-soft:#fdf0d2;--danger:#c93a32;--shadow:0 1px 2px rgba(16,36,26,.05),0 8px 24px rgba(16,36,26,.06);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b130e;--surface:#121e16;--ink:#eaf2ec;--muted:#9fb3a5;--line:#25362b;--brand:#7cc99a;--brand-ink:#06210f;--brand-soft:#17301f;--accent:#c2c668;--ok:#d3d79b;--ok-soft:#2a2c12;--warn:#f4c15a;--warn-soft:#3a2f12;--danger:#ff8178;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b130e;--surface:#121e16;--ink:#eaf2ec;--muted:#9fb3a5;--line:#25362b;--brand:#7cc99a;--brand-ink:#06210f;--brand-soft:#17301f;--accent:#c2c668;--ok:#d3d79b;--ok-soft:#2a2c12;--warn:#f4c15a;--warn-soft:#3a2f12;--danger:#ff8178;--shadow:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.015em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.logo{font:800 1.2rem 'Bricolage Grotesque',sans-serif;display:flex;align-items:center;gap:10px}
+.logo img{height:46px;width:auto;background:#fff;border-radius:8px;padding:3px}.logo span{font:700 1.2rem 'Bricolage Grotesque',sans-serif;color:var(--brand)}
+.acct{display:flex;gap:10px;align-items:center}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:48px 0 12px}
+.hero h1{font-size:clamp(2rem,4.6vw,3rem)}
+.hero-copy p{font-size:1.1rem;color:var(--muted);max-width:46ch;margin:16px 0 24px}
+.say{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+.say h2{font-size:1.3rem}.say .meta{margin:6px 0 14px}
+.say textarea{min-height:110px;resize:vertical}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hero-copy .cta{margin-top:0}
+button{font:600 .95rem Figtree,sans-serif;border-radius:10px;padding:10px 18px;border:1px solid var(--line);cursor:pointer;background:var(--surface);color:var(--ink);transition:border-color .15s,filter .15s}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}button.primary:hover{filter:brightness(1.08)}
+button.lg{padding:13px 22px;font-size:1rem}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+.stats>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:120px;color:var(--muted);font-size:.9rem}
+.stats b{display:block;font:700 1.6rem 'Bricolage Grotesque',sans-serif;color:var(--ink);line-height:1.2}
+h2.sec{font-size:1.6rem;margin:52px 0 14px}
+.tabs{display:inline-flex;max-width:100%;background:var(--brand-soft);padding:4px;border-radius:12px;gap:4px;overflow-x:auto}
+.tab{border:0;background:transparent;border-radius:9px;padding:9px 16px;color:var(--muted);white-space:nowrap}
+.tab:hover{border:0;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,27,51,.12)}
+.toolbar{margin:18px 0}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%}
+select:hover,input:hover,textarea:hover{border-color:var(--muted)}
+.toolbar select{width:auto;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.card.v{border-top-color:var(--accent)}
+.card h3{font-size:1.1rem}
+.meta{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand);margin:0 4px 4px 0}
+.urg{background:var(--warn-soft);color:var(--warn)}.ok{background:var(--ok-soft);color:var(--ok)}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.card button{padding:8px 14px;font-size:.88rem}
+.matched{color:var(--ok);font-weight:600}.matched:before{content:"\2713\00a0"}
+.matches{background:var(--ok-soft);border-radius:12px;padding:12px 14px;font-size:.92rem}
+.matches button{margin:6px 0 8px}
+.empty{grid-column:1/-1;padding:40px 24px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.panel{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+dialog{border:0;border-radius:20px;padding:28px;max-width:500px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog h2{font-size:1.4rem;margin-bottom:4px}
+dialog::backdrop{background:rgba(10,18,35,.6)}
+label{display:block;font-weight:600;font-size:.92rem;margin:16px 0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label,label.inl{margin:0;font-weight:500;display:flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer}
+.checks label:has(input:checked){background:var(--brand-soft);border-color:var(--brand)}
+label.inl{border:0;padding:0;margin-top:14px}
+.checks input,label.inl input{width:auto}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+button.sm{padding:6px 12px;font-size:.88rem}
+button.link{border:0;padding:0;background:none;color:var(--brand);text-decoration:underline;font-size:inherit;font-weight:500}
+button.gbtn{width:100%;margin-top:16px}
+button.del{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+footer{margin:64px 0 8px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;padding-top:32px}}
+.chat-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.rules h4{margin:18px 0 4px;font-size:1rem}.rules p{margin:0;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));background:var(--brand);color:var(--brand-ink);padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:40;max-width:calc(100% - 32px)}
+.cmsgs{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.cm{max-width:85%;padding:8px 12px;border-radius:14px;font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}.cm small{display:block;opacity:.7;font-size:.72rem}
+.cm.me{align-self:flex-end;background:var(--brand);color:var(--brand-ink)}.cm.them{align-self:flex-start;background:var(--brand-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo"><img src="data:image/png;base64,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" alt="Livingston, New Jersey"><span>Livingston Helpers</span></div><div class="acct" id="acct"></div></header>
 
+<section class="hero">
+<div class="hero-copy">
+<h1>Someone nearby needs a hand. Someone nearby has the time.</h1>
+<p>Ask for help with snow shoveling, rides, tech support and more, or offer a few hours. Livingston Helpers matches you with a neighbor or student volunteer close by.</p>
+<div class="cta"><button class="primary lg" id="openNeed">Ask for help</button><button class="lg" id="openVol">Become a volunteer</button></div>
+<div class="stats"><div><b id="sOpen">0</b>open requests</div><div><b id="sVol">0</b>volunteers</div><div><b id="sHrs">0</b>requests completed</div></div>
+</div>
+<div class="say"><h2>Describe what you need</h2><div class="meta">Type or speak it in your own words. We’ll fill in the details for you to confirm.</div>
+<textarea id="say" aria-label="Describe what you need" placeholder="Example: Need my driveway cleared on Oak Street tomorrow morning. It’s urgent."></textarea>
+<div class="cta"><button class="primary" id="go">Understand and post</button><button id="mic" hidden>Speak instead</button></div></div>
+</section>
+
+<h2 class="sec">Community board</h2>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="tabR" aria-selected="true">Requests</button>
+<button class="tab" role="tab" id="tabV" aria-selected="false">Volunteers</button>
+<button class="tab" role="tab" id="tabH" aria-selected="false">My service hours</button>
+<button class="tab" role="tab" id="tabG" aria-selected="false">Community rules</button>
+</div>
+<div class="toolbar" id="toolbar"><select id="filter" aria-label="Filter by category"></select></div>
+<div class="grid" id="list" aria-live="polite"></div>
+
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,setDoc,onSnapshot,query,orderBy,updateDoc,deleteDoc,where,getDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,sendEmailVerification,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyDzX0qKrGy0FTWiYXBH6sYWyIOI2o98nOU",authDomain:"livingston-helpers.firebaseapp.com",projectId:"livingston-helpers",storageBucket:"livingston-helpers.firebasestorage.app",messagingSenderId:"122427754889",appId:"1:122427754889:web:c121b0d3ee38c6cef07958"};
+const fb=initializeApp(firebaseConfig),db=getFirestore(fb),auth=getAuth(fb);
+// Email domains that count as a verified school account. Must match the Firestore rules.
+const SCHOOL_DOMAINS=["livingston.org"];
+let needsLoaded=false,seen=null,curChat=null;
+const msgSubs={},lastMsgs={},unread={},known={},BASE_TITLE=document.title;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const CATS=["Snow shoveling","Yard work","Groceries & errands","Tech help","Rides","Tutoring","Home repair","Companionship","Translation","Meals","Other"];
+const NBH=["North Livingston","South Livingston","East Livingston","West Livingston","Town Center"];
+const RULES_HTML=`<div class="panel rules"><h3>Community rules</h3><div class="meta">Livingston Helpers works because neighbors trust each other. By using the site you agree to these rules.</div>
+<h4>Be kind and respectful</h4><p>No harassment, hate, threats or bullying. Treat everyone the way you’d want a family member treated.</p>
+<h4>Keep private details private</h4><p>Don’t post a full street address, phone number or health details in a public request. Share what’s needed in the private chat after you’re matched.</p>
+<h4>Meet safely</h4><p>Meet in daylight when you can, and tell someone where you’re going. Volunteers under 18 need a parent or guardian’s okay and should work outside or with another adult present, never alone inside a stranger’s home.</p>
+<h4>Only take on safe jobs</h4><p>Volunteers are neighbors, not professionals. Don’t take on medical, electrical, roof or other risky work. Take breaks when shoveling.</p>
+<h4>No money, sales or ads</h4><p>Don’t ask for payment, gifts or personal information, and don’t use the site to sell or promote anything.</p>
+<h4>Be honest</h4><p>Post real requests and real offers. A Verified badge only means a school email was confirmed. It isn’t a background check.</p>
+<h4>Report problems</h4><p>Use the Report button on any request, volunteer or chat. Organizers may remove posts or accounts that break these rules. In an emergency, call 911.</p>
+<h4>Your privacy</h4><p>Only you and the person you match with can read your chat. Reports are seen only by the site organizers.</p></div>`;
+const REASONS=["Unsafe or threatening behavior","Harassment or inappropriate messages","Spam or a fake request","Asking for money","Sharing private information","Other"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sel=(list,v,blank)=>(blank?`<option value="">${blank}</option>`:"")+list.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("");
+const dlg=$("dlg"),form=$("form");
+let S={needs:[],vols:[],logs:[]},tab="needs",err=false,user=null,pending=null,holding=false;
+$("filter").innerHTML=sel(CATS,"","All categories");
+
+/* Instant triage */
+const RULES=[["Snow shoveling",/snow|shovel|plow|driveway|salt|icy|ice /],["Yard work",/leaves|rake|lawn|yard|garden|mulch|weed/],["Groceries & errands",/grocer|errand|pharmac|prescription|shopping/],["Rides",/\bride|drive me|transport|pick me up|appointment/],["Tech help",/phone|wi-?fi|computer|laptop|tablet|email|zoom|video call|internet|remote/],["Tutoring",/tutor|homework|reading|math|essay/],["Home repair",/repair|fix|leak|bulb|faucet|gutter/],["Meals",/meal|cook|dinner|lunch/],["Translation",/translat|interpret|spanish|language/],["Companionship",/lonely|visit|companion|chat/]];
+function triage(t){const l=t.toLowerCase()+" ";
+ const cat=(RULES.find(r=>r[1].test(l))||["Other"])[0];
+ const area=/north/.test(l)?NBH[0]:/south/.test(l)?NBH[1]:/east/.test(l)?NBH[2]:/west/.test(l)?NBH[3]:/town center|downtown/.test(l)?NBH[4]:"";
+ const when=(l.match(/\b(today|tonight|tomorrow(?: morning| afternoon| evening)?|this weekend|this week|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/)||[""])[0];
+ const pm=t.match(/\b(?:on|at|near)\s+([A-Z][\w .]*?\s(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|court|ct|place|pl))\b/i);
+ return {title:t.replace(/\s+/g," ").slice(0,80),cat,urgent:/urgent|asap|emergency|right away|immediately|\bnow\b|today|tonight/.test(l),area,when,place:pm?pm[1]:""};}
+
+/* Proximity routing */
+function score(n,v){if(!v.cats.includes(n.cat))return 0;if(n.verifiedOnly&&!v.verified)return 0;
+ let s=3;if(n.area&&v.area===n.area)s+=2;if(n.urgent)s+=1;if(v.verified)s+=1;return s}
+
+function acct(){document.title=(unreadTotal()?"("+unreadTotal()+") ":"")+BASE_TITLE;$("acct").innerHTML=user?`<span class="meta">Hi, ${esc(user.displayName||"neighbor")}</span>${user.emailVerified?"":'<button class="sm" id="resend">Verify email</button>'}${convos().length?`<button class="sm" id="chats">My chats${unreadTotal()?` (${unreadTotal()} new)`:""}</button>`:""}<button class="sm" id="prof">Profile</button><button class="sm" id="out">Sign out</button>`:'<button class="sm" id="gin">Sign in with Google</button><button class="sm primary" id="in">Sign in</button>'}
+
+function render(){
+ acct();const f=$("filter").value,total=S.logs.reduce((a,l)=>a+(+l.hours||0),0);
+ $("sOpen").textContent=S.needs.filter(n=>!n.matched).length;$("sVol").textContent=S.vols.length;$("sHrs").textContent=S.needs.filter(n=>n.done).length;
+ [["tabR","needs"],["tabV","vols"],["tabH","hours"],["tabG","rules"]].forEach(([i,k])=>$(i).setAttribute("aria-selected",tab===k));
+ $("toolbar").hidden=tab==="hours"||tab==="rules";
+ if(err){$("list").innerHTML='<div class="empty">Couldn’t reach the shared board. Check your connection and refresh the page.</div>';return}
+ let h="";
+ if(tab==="needs"){
+  h=S.needs.filter(n=>!f||n.cat===f).map(n=>{const id=esc(n.id),mine=user&&n.uid===user.uid;
+   const st=n.done?`<div class="matched">Completed by ${esc(n.matched)}</div>`
+    :n.matched?`<div class="matched">Matched with ${esc(n.matched)}</div>${mine?`<div class="row"><button data-done="${id}">Mark complete</button></div>`:""}`
+    :mine?`<div id="m${id}"></div><div class="row"><button data-find="${id}">Find volunteers</button></div>`:"";
+   return `<article class="card"><div><span class="tag">${esc(n.cat)}</span>${n.urgent?'<span class="tag urg">Urgent</span>':""}${n.verifiedOnly?'<span class="tag ok">Verified volunteers only</span>':""}${mine?'<span class="tag">Your request</span>':""}${user&&n.matchedId===user.uid?'<span class="tag ok">You were chosen</span>':""}</div>
+   <h3>${esc(n.title)}</h3><div class="meta">${esc(n.name)} · ${esc(n.area||"Livingston")}${n.when?" · "+esc(n.when):""}</div>${n.place?`<div class="meta">Near: ${esc(n.place)}</div>`:""}${st}${n.matched&&user&&(mine||n.matchedId===user.uid)?`<div class="row"><button class="primary" data-chat="${id}">Open chat${unread[n.id]?` (${unread[n.id]} new)`:""}</button></div>`:""}${mine?`<div class="row"><button class="del" data-del="${id}">Delete request</button></div>`:`<div class="row"><button class="link" data-report="need|${id}">Report</button></div>`}</article>`}).join("");
+ }else if(tab==="rules"){h=RULES_HTML
+ }else if(tab==="vols"){
+  h=S.vols.filter(v=>!f||v.cats.includes(f)).map(v=>`<article class="card v"><div>${v.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>
+  <h3>${esc(v.name)} ${v.verified?'<span class="tag ok">Verified student</span>':""}</h3><div class="meta">${v.group?esc(v.group)+" · ":""}${esc(v.area||"Livingston")}${v.when?" · "+esc(v.when):""}</div>
+  ${user&&v.id===user.uid?'<div class="row"><button class="del" data-delvol="1">Delete my profile</button></div>':'<div class="row"><button class="link" data-report="vol|'+v.id+'">Report</button></div>'}</article>`).join("");
+ }else{
+  h=!user?`<div class="empty">Sign in to see your own volunteer hours. They’re private to your account.</div>`
+   :`<div class="panel"><h3>${total} hours</h3><div class="meta">Only you can see this. ${S.logs.length} completed task${S.logs.length===1?"":"s"}.</div>`
+   +S.logs.map(l=>`<div class="line"><span>${esc(l.task)}${l.group?" · "+esc(l.group):""}<br><span class="meta">${l.ts&&l.ts.toDate?l.ts.toDate().toLocaleDateString():""}</span></span><b>${l.hours} h</b></div>`).join("")
+   +(S.logs.length?`<div class="row" style="margin-top:14px"><button id="csv">Download my hours (CSV)</button></div>`:"")+`</div>`;
+ }
+ $("list").innerHTML=h||`<div class="empty">Nothing here yet. Be the first to post.</div>`;
+}
+const watch=(name,key)=>onSnapshot(query(collection(db,name),orderBy("ts","desc")),s=>{err=false;S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render();if(key==="needs"){needsLoaded=true;checkChosen();syncMsgs()}},e=>{console.error(e);err=true;render()});
+watch("needs","needs");watch("vols","vols");
+let unLogs=null;
+function watchLogs(u){if(unLogs){unLogs();unLogs=null}S.logs=[];if(!u)return;
+ unLogs=onSnapshot(query(collection(db,"logs"),where("volId","==",u.uid)),s=>{S.logs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0));render()},e=>console.error(e))}
+
+/* Accounts */
+function ready(u){user=u;seen=null;checkChosen();syncMsgs();watchLogs(u);acct();render();if(u&&pending){const f=pending;pending=null;if(dlg.open)dlg.close();f()}}
+onAuthStateChanged(auth,u=>{if(!holding)ready(u)});
+const gate=f=>{if(user)f();else{pending=f;openAuth("up")}};
+const AUTHMSG={"auth/email-already-in-use":"That email already has an account. Try signing in instead.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email. Try creating one.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-email":"That email doesn’t look right.","auth/too-many-requests":"Too many tries. Wait a minute and try again.","auth/operation-not-allowed":"That sign-in method isn’t switched on yet. The site owner needs to enable it in Firebase.","auth/popup-closed-by-user":"The Google window was closed before finishing.","auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.","auth/unauthorized-domain":"This site’s address isn’t approved in Firebase yet."};
+function openAuth(mode,msg=""){const up=mode==="up";
+ form.innerHTML=`<h2>${up?"Create your account":"Sign in"}</h2><div class="meta">${up?"One account lets you post requests or volunteer.":"Welcome back."}</div>
+ <button type="button" class="gbtn" id="goog">Continue with Google</button><div class="meta" style="text-align:center;margin:12px 0 0">or use an email and password</div>
+ ${up?'<label for="a1">First name</label><input id="a1" required maxlength="30" autocomplete="given-name">':""}
+ <label for="a2">Email</label><input id="a2" type="email" required autocomplete="email">
+ <label for="a3">Password</label><input id="a3" type="password" required minlength="6" autocomplete="${up?"new-password":"current-password"}">
+ ${up?`<div class="meta" style="margin-top:6px">Use a school email (@${SCHOOL_DOMAINS[0]}) to earn a Verified student badge. We’ll email you a link to confirm it.</div>`:'<button type="button" class="link" id="forgot">Forgot password?</button>'}
+ <div class="meta" id="amsg" style="color:#d6453d;margin-top:10px">${esc(msg)}</div>
+ <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">${up?"Create account":"Sign in"}</button></div>
+ <div class="meta" style="margin-top:12px">${up?"Already have an account?":"New here?"} <button type="button" class="link" id="swap">${up?"Sign in":"Create an account"}</button></div>`;
+ $("cancel").onclick=()=>{pending=null;dlg.close()};
+ $("swap").onclick=()=>openAuth(up?"in":"up");
+ $("goog").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(x){console.error(x);$("amsg").style.color="#d6453d";$("amsg").textContent=AUTHMSG[x.code]||"Google sign-in didn’t work. Please try again."}};
+ if(!up)$("forgot").onclick=async()=>{const em=$("a2").value.trim();if(!em){$("amsg").textContent="Enter your email above first.";return}
+  try{await sendPasswordResetEmail(auth,em);$("amsg").style.color="var(--vol)";$("amsg").textContent="Password reset email sent. Check your inbox."}catch(x){$("amsg").textContent=AUTHMSG[x.code]||"Couldn’t send the email."}};
+ form.onsubmit=async ev=>{ev.preventDefault();const em=$("a2").value.trim(),pw=$("a3").value;
+  try{
+   if(up){holding=true;try{const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:$("a1").value.trim()});try{await sendEmailVerification(c.user)}catch(x){}}finally{holding=false}ready(auth.currentUser)}
+   else await signInWithEmailAndPassword(auth,em,pw);
+   if(dlg.open&&!pending)dlg.close();
+  }catch(x){console.error(x);$("amsg").style.color="#d6453d";$("amsg").textContent=AUTHMSG[x.code]||"Something went wrong. Please try again."}};
+ if(!dlg.open)dlg.showModal();
+}
+$("acct").addEventListener("click",async e=>{
+ if(e.target.id==="chats")openChats();
+ if(e.target.id==="prof")openProfile();
+ if(e.target.id==="in")openAuth("in");
+ if(e.target.id==="gin"){try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(x){console.error(x);alert(AUTHMSG[x.code]||"Google sign-in didn’t work. Please try again.")}}
+ if(e.target.id==="out"){await signOut(auth)}
+ if(e.target.id==="resend"){try{await sendEmailVerification(user);alert("Verification email sent to "+user.email+". Click the link in it, then refresh this page.")}catch(x){alert("Couldn’t send the email. Try again in a minute.")}}
+});
+
+$("list").addEventListener("click",async e=>{
+ const d=e.target.dataset;
+ if(d.find){const n=S.needs.find(x=>x.id===d.find);
+  const r=S.vols.map(v=>({v,s:score(n,v)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,3);
+  $("m"+d.find).innerHTML=r.length?`<div class="matches"><b>Best matches</b>`+r.map(x=>`<div>${esc(x.v.name)}${x.v.group?" ("+esc(x.v.group)+")":""}${x.v.verified?" ✓":""} · ${esc(x.v.area||"Livingston")}<br><button data-match="${esc(d.find)}|${esc(x.v.id)}">Connect</button></div>`).join("")+`</div>`
+   :`<div class="matches">No volunteers match yet. Share this page to recruit some.</div>`;}
+ if(d.match){const [nid,vid]=d.match.split("|"),v=S.vols.find(x=>x.id===vid);
+  try{await updateDoc(doc(db,"needs",nid),{matched:v.name,matchedId:vid})}catch(x){alert("Couldn’t save the match. Please try again.")}}
+ if(d.done)openDone(d.done);
+ if(d.chat)openChat(d.chat);
+ if(d.report){const [t,i]=d.report.split("|");gate(()=>openReport(t,i))}
+ if(d.del&&confirm("Delete this request? This can’t be undone.")){try{await deleteDoc(doc(db,"needs",d.del))}catch(x){console.error(x);alert("Couldn’t delete the request. Please try again.")}}
+ if(d.delvol&&confirm("Delete your volunteer profile? You can create it again any time.")){try{await deleteDoc(doc(db,"vols",user.uid))}catch(x){console.error(x);alert("Couldn’t delete your profile. Please try again.")}}
+ if(e.target.id==="csv"){const rows=[["Date","Volunteer","Group","Task","Hours"],...S.logs.map(l=>[l.ts&&l.ts.toDate?l.ts.toDate().toLocaleDateString():"",l.vol,l.group||"",l.task,l.hours])];
+  const t=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="volunteer-hours.csv";a.click();}
+});
+[["tabR","needs"],["tabV","vols"],["tabH","hours"],["tabG","rules"]].forEach(([i,k])=>$(i).onclick=()=>{tab=k;render()});
+$("filter").onchange=render;
+
+const actions=l=>`<div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" value="ok">${l}</button></div>`;
+function open(kind,p={}){
+ const need=kind==="need";
+ if(!need){const mine=S.vols.find(v=>v.id===user.uid);if(mine)p=mine}
+ form.innerHTML=`<h2>${need?"Ask for help":"Volunteer with Livingston Helpers"}</h2>
+ ${need?`<label for="f2">What do you need?</label><input id="f2" required maxlength="80" value="${esc(p.title||"")}">
+ <label for="f3">Category</label><select id="f3">${sel(CATS,p.cat)}</select>
+ <label class="inl"><input type="checkbox" id="f6"${p.urgent?" checked":""}> This is urgent</label>
+ <label class="inl"><input type="checkbox" id="f9"> Only verified student volunteers</label>`
+ :`<label for="f2">Group or club (optional)</label><input id="f2" maxlength="60" value="${esc(p.group||"")}" placeholder="Example: Boy Scout Troop 12, LHS Key Club">
+ <div class="meta" style="margin-top:6px">${user.emailVerified?"Your email is verified. Students with a @"+SCHOOL_DOMAINS[0]+" email get a Verified badge.":"Verify your email first (use the button at the top) if you want a Verified badge."}</div>
+ <label>What can you help with?</label><div class="checks">${CATS.map(c=>`<label><input type="checkbox" name="c" value="${esc(c)}"${(p.cats||[]).includes(c)?" checked":""}>${esc(c)}</label>`).join("")}</div>`}
+ <label for="f4">Neighborhood</label><select id="f4">${sel(NBH,p.area,need?"Not sure":"Anywhere in Livingston")}</select>
+ ${need?`<label for="f7">Cross streets or landmark (optional)</label><input id="f7" maxlength="90" value="${esc(p.place||"")}"><div class="meta" style="margin-top:4px">This board is public, so please don’t post a full street address.</div>`:""}
+ <label for="f5">${need?"When do you need it?":"When are you free?"}</label><input id="f5" required maxlength="40" value="${esc(p.when||"")}">${actions(need?"Post request":"Save volunteer profile")}`;
+ $("cancel").onclick=()=>dlg.close();
+ form.onsubmit=async ev=>{ev.preventDefault();
+  const base={area:$("f4").value,when:$("f5").value.trim(),ts:serverTimestamp()};
+  try{
+   if(need){await addDoc(collection(db,"needs"),{...base,uid:user.uid,name:user.displayName||"Neighbor",title:$("f2").value.trim(),cat:$("f3").value,urgent:$("f6").checked,verifiedOnly:$("f9").checked,place:$("f7").value.trim(),matched:null,matchedId:null,done:false,hours:0});tab="needs"}
+   else{const cats=[...form.querySelectorAll("input[name=c]:checked")].map(x=>x.value);
+    if(!cats.length){alert("Pick at least one thing you can help with.");return}
+    await user.reload();await user.getIdToken(true);const u=auth.currentUser,em=(u.email||"").toLowerCase();
+    const verified=u.emailVerified&&SCHOOL_DOMAINS.some(d=>em.endsWith("@"+d));
+    await setDoc(doc(db,"vols",u.uid),{...base,name:u.displayName||"Volunteer",group:$("f2").value.trim(),cats,verified});tab="vols"}
+  }catch(x){console.error(x);alert("Couldn’t save. If this keeps happening, the site’s database rules may need updating.");return}
+  $("filter").value="";$("say").value="";dlg.close();render();};
+ dlg.showModal();
+}
+function openDone(id){
+ const n=S.needs.find(x=>x.id===id);
+ form.innerHTML=`<h2>Mark complete</h2><div class="meta">${esc(n.title)}</div><label for="h">How many hours did ${esc(n.matched)} volunteer?</label><input id="h" type="number" min="0.5" max="12" step="0.5" value="1" required>${actions("Log hours")}`;
+ $("cancel").onclick=()=>dlg.close();
+ form.onsubmit=async ev=>{ev.preventDefault();const h=parseFloat($("h").value);if(!(h>0))return;
+  try{const v=S.vols.find(x=>x.id===n.matchedId);
+   await updateDoc(doc(db,"needs",id),{done:true});
+   await addDoc(collection(db,"logs"),{volId:n.matchedId,vol:n.matched,group:v?v.group||"":"",task:n.title,hours:h,by:user.uid,ts:serverTimestamp()});
+  }catch(x){console.error(x);alert("Couldn’t log the hours. Please try again.");return}
+  dlg.close();};
+ dlg.showModal();
+}
+$("go").onclick=()=>{const t=$("say").value.trim();if(!t){$("say").focus();return}gate(()=>open("need",triage(t)))};
+$("openNeed").onclick=()=>gate(()=>open("need"));$("openVol").onclick=()=>gate(()=>open("vol"));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$("mic").hidden=false;$("mic").onclick=()=>{const r=new SR();r.lang="en-US";r.onresult=e=>{$("say").value=e.results[0][0].transcript};r.start()}}
+
+/* Private chat between a requester and the volunteer they chose */
+function convos(){return user?S.needs.filter(n=>n.matched&&(n.uid===user.uid||n.matchedId===user.uid)):[]}
+let unChat=null;
+dlg.addEventListener("close",()=>{curChat=null;if(unChat){unChat();unChat=null}});
+function openChats(){const c=convos();
+ form.innerHTML=`<h2>My chats</h2><div class="meta">Conversations with the people you’re matched with.</div>`+c.map(n=>`<div class="line"><span>${esc(user.uid===n.uid?n.matched:n.name)}<br><span class="meta">${esc(n.title)}</span></span><button type="button" class="sm" data-c="${esc(n.id)}">Open${unread[n.id]?` (${unread[n.id]} new)`:""}</button></div>`).join("")+`<div class="actions"><button type="button" id="cancel">Close</button></div>`;
+ $("cancel").onclick=()=>dlg.close();form.onsubmit=e=>e.preventDefault();
+ form.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openChat(b.dataset.c));
+ if(!dlg.open)dlg.showModal();}
+function openChat(id){
+ const n=S.needs.find(x=>x.id===id);if(!n||!user)return;
+ const other=user.uid===n.uid?n.matched:n.name;let cur=[];curChat=id;markRead(id);render();
+ form.innerHTML=`<h2>Chat with ${esc(other)}</h2><div class="meta">About: ${esc(n.title)}. Only the two of you can read this chat.</div>
+ <div class="cmsgs" id="cm" aria-live="polite"></div>
+ <div class="chat-f" style="padding:0;border:0;margin-top:12px"><input id="ci" maxlength="500" placeholder="Write a message…" autocomplete="off" aria-label="Message"><button class="primary">Send</button></div>
+ <div class="actions" style="justify-content:space-between"><span><button type="button" class="del sm" id="cdel">Delete my messages</button> <button type="button" class="link" id="crep">Report</button></span><button type="button" id="cancel">Close</button></div>`;
+ $("cancel").onclick=()=>dlg.close();
+ $("crep").onclick=()=>openReport("chat",id);
+ if(unChat){unChat();unChat=null}
+ unChat=onSnapshot(query(collection(db,"needs",id,"messages"),orderBy("ts","asc")),s=>{
+  cur=s.docs.map(d=>({id:d.id,...d.data()}));const box=$("cm");if(!box)return;
+  box.innerHTML=cur.length?cur.map(m=>`<div class="cm ${m.from===user.uid?"me":"them"}"><small>${esc(m.from===user.uid?"You":m.name)}${m.ts&&m.ts.toDate?" · "+m.ts.toDate().toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""}</small>${esc(m.text)}</div>`).join(""):`<div class="meta">No messages yet. Say hello!</div>`;
+  box.scrollTop=box.scrollHeight},e=>{console.error(e);const box=$("cm");if(box)box.innerHTML='<div class="meta">Couldn’t load the chat. The database rules may need updating.</div>'});
+ form.onsubmit=async ev=>{ev.preventDefault();const t=$("ci").value.trim();if(!t)return;$("ci").value="";
+  try{await addDoc(collection(db,"needs",id,"messages"),{from:user.uid,name:user.displayName||"Neighbor",text:t,ts:serverTimestamp()})}catch(x){console.error(x);alert("Couldn’t send your message. Please try again.")}};
+ $("cdel").onclick=async()=>{const mine=cur.filter(m=>m.from===user.uid);if(!mine.length||!confirm("Delete all of your messages in this chat? This can’t be undone."))return;
+  try{await Promise.all(mine.map(m=>deleteDoc(doc(db,"needs",id,"messages",m.id))))}catch(x){console.error(x);alert("Couldn’t delete your messages. Please try again.")}};
+ if(!dlg.open)dlg.showModal();$("ci").focus();}
+
+/* Message alerts: watch every chat you are in and flag new messages from the other person */
+const unreadTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
+const msMs=m=>m.ts&&m.ts.toMillis?m.ts.toMillis():0;
+function markRead(id){unread[id]=0;lsSet("lh_read_"+id,String(Math.max(0,...(lastMsgs[id]||[]).map(msMs))))}
+function notify(t,b){try{if(lsGet("lh_notify")==="1"&&"Notification" in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}}
+function syncMsgs(){
+ const want=new Set(convos().map(n=>n.id));
+ Object.keys(msgSubs).forEach(id=>{if(!want.has(id)){msgSubs[id]();delete msgSubs[id];delete unread[id];delete known[id];delete lastMsgs[id]}});
+ if(!user)return;
+ want.forEach(id=>{if(msgSubs[id])return;
+  msgSubs[id]=onSnapshot(query(collection(db,"needs",id,"messages"),orderBy("ts","asc")),s=>{
+   const msgs=s.docs.map(d=>({id:d.id,...d.data()}));lastMsgs[id]=msgs;
+   const others=msgs.filter(m=>m.from!==user.uid);
+   if(curChat===id)markRead(id);else unread[id]=others.filter(m=>msMs(m)>(+lsGet("lh_read_"+id)||0)).length;
+   if(known[id]&&curChat!==id){const fresh=others.filter(m=>!known[id].has(m.id));
+    if(fresh.length){const n=S.needs.find(x=>x.id===id),t=`New message from ${fresh[fresh.length-1].name||"your match"}${n?` about “${n.title}”`:""}`;toast(t);notify("New message",t)}}
+   known[id]=new Set(others.map(m=>m.id));render()},e=>console.error(e))})}
+
+/* Alerts: banner plus an optional browser notification when someone chooses you */
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},9000)}
+function checkChosen(){
+ if(!user){seen=null;return}if(!needsLoaded)return;
+ const ids=S.needs.filter(n=>n.matchedId===user.uid&&!n.done).map(n=>n.id);
+ if(seen===null){seen=new Set(ids);return}
+ ids.filter(i=>!seen.has(i)).forEach(i=>{seen.add(i);const n=S.needs.find(x=>x.id===i),msg=`${n.name} chose you for “${n.title}”. Open My chats to reply.`;toast(msg);
+  try{if(localStorage.getItem("lh_notify")==="1"&&"Notification" in window&&Notification.permission==="granted")new Notification("You were chosen!",{body:msg})}catch(e){}})}
+function openProfile(){
+ let on=false;try{on=localStorage.getItem("lh_notify")==="1"}catch(e){}
+ form.innerHTML=`<h2>Your profile</h2><div class="meta">${esc(user.displayName||"")} · ${esc(user.email||"")}</div>
+ <label class="inl"><input type="checkbox" id="nt"${on?" checked":""}> Notify me on this device when someone chooses me</label>
+ <div class="meta" style="margin-top:8px">You’ll see a banner on the page, plus a device alert while Livingston Helpers is open in a browser tab. The site can’t send texts to your phone.</div>
+ <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div>`;
+ $("cancel").onclick=()=>dlg.close();
+ form.onsubmit=async ev=>{ev.preventDefault();const want=$("nt").checked;
+  if(want&&"Notification" in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
+  try{localStorage.setItem("lh_notify",want?"1":"0")}catch(e){}dlg.close()};
+ if(!dlg.open)dlg.showModal()}
+
+/* Reports go to a private collection that only organizers can read in the Firebase console */
+function openReport(type,id){
+ form.innerHTML=`<h2>Report a problem</h2><div class="meta">Tell us what happened. An organizer will review it. In an emergency, call 911.</div>
+ <label for="rr">What’s the problem?</label><select id="rr">${sel(REASONS)}</select>
+ <label for="rd">Details (optional)</label><textarea id="rd" maxlength="500" rows="3"></textarea>
+ <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Send report</button></div>`;
+ $("cancel").onclick=()=>dlg.close();
+ form.onsubmit=async ev=>{ev.preventDefault();
+  try{await addDoc(collection(db,"reports"),{type,targetId:id,reason:$("rr").value,details:$("rd").value.trim(),by:user.uid,byName:user.displayName||"",ts:serverTimestamp()});
+   form.innerHTML=`<h2>Thank you</h2><div class="meta">Your report was sent. We’ll look into it.</div><div class="actions"><button type="button" class="primary" id="cancel">Close</button></div>`;$("cancel").onclick=()=>dlg.close()}
+  catch(x){console.error(x);alert("Couldn’t send the report. Please try again.")}};
+ if(!dlg.open)dlg.showModal()}
+acct();render();
+</script>
+</body>
+</html>
